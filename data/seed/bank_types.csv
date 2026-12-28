@@ -1,0 +1,12 @@
+name,tier,min_crar,takes_term_deposits,insured_by_default
+Public sector,1,11.5,yes,yes
+Private sector,1,11.5,yes,yes
+Foreign,1,,yes,yes
+Small finance,1,15,yes,yes
+Payments,,,no,yes
+Regional rural,2,9,yes,yes
+Urban cooperative,2,12,yes,yes
+State cooperative,2,,yes,yes
+District cooperative,2,,yes,yes
+Local area,2,,yes,yes
+NBFC,,,yes,no

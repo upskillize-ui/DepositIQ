@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>DepositIQ: rate changes to approve</title>
+  <script src="theme.js?v=18"></script>
+  <link rel="stylesheet" href="styles.css?v=18">
+</head>
+<body class="text-ink font-body min-h-screen">
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-6">
+    <div class="flex flex-col gap-2">
+      <h1 class="font-display text-headline-lg text-ink">Rate changes to approve</h1>
+      <p class="text-body-lg text-muted max-w-prose">The collector reads the bank pages on a timer. Nothing goes live until you approve it here. Open the source page and check the rate before you approve.</p>
+    </div>
+    <form id="gate" class="card p-5 flex flex-wrap items-end gap-3" autocomplete="off">
+      <label class="flex flex-col gap-2 flex-1 min-w-[16rem]"><span class="label">Admin token</span><input id="token" type="password" class="field" required></label>
+      <button type="submit" class="pill pill-on">Open</button>
+      <button id="collect" type="button" class="pill pill-off" hidden>Collect now</button>
+      <p id="status" class="hint w-full" role="status">The token is kept only while this page is open.</p>
+    </form>
+    <div id="pending" class="flex flex-col gap-3"></div>
+    <div id="runs" class="hint"></div>
+  </main>
+  <script src="admin.js?v=18"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+ratio,dimension,scores_0_at,scores_100_at,meaning
+crar_buffer,Soundness,0,8,"CRAR minus the minimum for the bank type, in points"
+gnpa,Asset quality,10,0,"Bad loans as a share of all loans; lower is better"
+nnpa,Asset quality,6,0,"Bad loans left after provisions; lower is better"
+pcr,Asset quality,40,80,"Share of bad loans already provided for; scored only when it excludes write-offs"
+roa,Profitability,0,2,"Profit per 100 rupees of assets"
+lcr,Liquidity,100,130,"Liquid assets against 30 days of outflows; 100 is the minimum"

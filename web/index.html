@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DepositIQ — deposit options compared on return and safety</title>
+  <meta name="description" content="DepositIQ suggests deposit options that fit what you tell us, with the rate, the bank's stability and how much of your money is insured.">
+  <script src="theme.js?v=18"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=18">
+</head>
+<body>
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6l8-3z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M5 15l4-4 4 3 6-7"/></symbol>
+    <symbol id="i-split" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></symbol>
+    <symbol id="i-yield" viewBox="0 0 24 24"><path d="M4 18l6-6 4 4 6-8M15 8h5v5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  </svg>
+
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-30 glass-bar border-b border-line">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-2.5 rounded-sm">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary text-[20px]"><svg class="icon"><use href="#i-bank"/></svg></span>
+          <span class="font-display text-headline-md text-ink">DepositIQ</span>
+        </a>
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-8">
+          <a href="#finder" class="font-body text-label-lg text-muted hover:text-primary transition-colors duration-state">Find a deposit</a>
+          <a id="nav-options" hidden href="#options" class="font-body text-label-lg text-muted hover:text-primary transition-colors duration-state">Options</a>
+          <a id="nav-compare" hidden href="#compare" class="font-body text-label-lg text-muted hover:text-primary transition-colors duration-state">Compare</a>
+          <a href="#method" class="font-body text-label-lg text-muted hover:text-primary transition-colors duration-state">How we assess banks</a>
+        </nav>
+        <button id="theme-toggle" type="button" aria-label="Switch colour theme" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-chip text-ink border border-line text-[20px] hover:bg-chip-hover transition-colors duration-state">
+          <svg class="icon"><use id="theme-icon" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Hero -->
+      <section class="relative overflow-hidden fade-left">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-6 flex flex-col gap-6 glass">
+            <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-[16px]">
+              <svg class="icon"><use href="#i-check"/></svg>
+              <span id="hero-badge" class="font-body text-label-sm">Loading data status…</span>
+            </div>
+            <h1 class="font-display text-display-sm lg:text-display-lg text-ink text-balance">Deposit options compared on return and on safety.</h1>
+            <p class="font-body text-body-lg text-muted max-w-prose text-pretty">Tell us the amount and how long you can leave it. DepositIQ shows the options that fit what you told us, with the rate, the bank's stability and how much of your money deposit insurance would cover. You decide.</p>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <a href="#finder" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-primary text-on-primary font-body text-label-lg hover:bg-primary-container transition-colors duration-state">Find my options <svg class="icon text-[18px]"><use href="#i-down"/></svg></a>
+              <a href="#method" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-card text-ink border border-line font-body text-label-lg hover:bg-chip transition-colors duration-state">How we assess banks</a>
+            </div>
+            <dl class="grid grid-cols-3 gap-4 pt-6 border-t border-line">
+              <div class="flex flex-col gap-1"><dd id="stat-banks" class="figure text-mono-lg text-secondary">–</dd><dt class="font-body text-label-sm text-muted">Institutions loaded</dt></div>
+              <div class="flex flex-col gap-1"><dd id="stat-slabs" class="figure text-mono-lg text-ink">–</dd><dt class="font-body text-label-sm text-muted">Rate slabs loaded</dt></div>
+              <div class="flex flex-col gap-1"><dd id="stat-cover" class="figure text-mono-lg text-primary">–</dd><dt class="font-body text-label-sm text-muted">Insurance cover per bank</dt></div>
+            </dl>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="rounded-xl bg-panel border border-line shadow-sm p-4 sm:p-5 flex flex-col gap-3">
+              <p class="font-body text-label-sm text-muted px-1">What you see for every option</p>
+              <div class="card p-4 flex items-start gap-4"><span class="inline-flex w-10 h-10 rounded-md bg-chip items-center justify-center text-primary text-[20px]"><svg class="icon"><use href="#i-yield"/></svg></span><div><h2 class="font-body text-title-md text-ink">Return</h2><p class="hint">The rate, the effective yearly yield, and the rupee amount at maturity.</p></div></div>
+              <div class="card p-4 flex items-start gap-4"><span class="inline-flex w-10 h-10 rounded-md bg-chip items-center justify-center text-secondary text-[20px]"><svg class="icon"><use href="#i-chart"/></svg></span><div><h2 class="font-body text-title-md text-ink">Bank stability</h2><p class="hint">A score from 0 to 100 built from the bank's own published ratios, with the date.</p></div></div>
+              <div class="card p-4 flex items-start gap-4"><span class="inline-flex w-10 h-10 rounded-md bg-chip items-center justify-center text-secondary text-[20px]"><svg class="icon"><use href="#i-shield"/></svg></span><div><h2 class="font-body text-title-md text-ink">Insured share</h2><p class="hint">How much of your principal and interest sits inside the cover, and a split that keeps all of it inside.</p></div></div>
+              <p class="hint px-1">Every figure carries its source and date. No bank can pay for a higher position.</p>
+            </div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- Finder -->
+      <section id="finder" class="relative overflow-hidden py-12 lg:py-section scroll-mt-16">
+        <svg class="deco text-secondary opacity-[0.16] w-[520px] h-[520px] -left-48 top-10" viewBox="0 0 520 520" aria-hidden="true"><path d="M260 40l180 68v130c0 118-76 196-180 222C156 434 80 356 80 238V108z" stroke-width="3"/><path d="M260 96l124 46v92c0 84-52 138-124 158-72-20-124-74-124-158v-92z" stroke-width="3"/><path d="M200 246l42 42 82-88" stroke-width="6"/></svg>
+        <svg class="deco text-primary opacity-[0.14] w-[460px] h-[460px] -right-40 -bottom-40" viewBox="0 0 460 460" aria-hidden="true"><circle cx="230" cy="230" r="90" stroke-width="2"/><circle cx="230" cy="230" r="150" stroke-width="2" stroke-dasharray="6 10"/><circle cx="230" cy="230" r="210" stroke-width="2"/></svg>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div class="flex flex-col gap-2 glass">
+              <h2 class="font-display text-headline-lg text-ink">Find options that fit</h2>
+              <p class="font-body text-body-lg text-muted max-w-prose">Answer the questions, then press “Show my options”. Nothing is shown until you ask.</p>
+            </div>
+            <span id="summary-badge" hidden class="self-start md:self-auto figure text-mono-md px-3.5 py-1.5 rounded-full bg-secondary-container text-on-secondary-container">–</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            <form id="controls" class="lg:col-span-6 lg:col-start-4 card p-5 sm:p-6 flex flex-col gap-6" autocomplete="off">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="flex flex-col gap-2"><span class="label">1. Deposit type</span><select id="deposit-type" class="field"></select></label>
+                <label class="flex flex-col gap-2"><span class="label">2. Who is depositing</span><select id="profile" class="field"></select></label>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="amount-slider" class="label">3. Amount</label>
+                  <label class="flex items-center gap-1.5 figure text-mono-md text-primary"><span aria-hidden="true">₹</span><span class="sr-only">Amount in rupees</span><input id="amount-input" type="number" inputmode="numeric" min="1000" step="1000" class="field w-36 py-1.5 text-right figure text-mono-md text-primary"></label>
+                </div>
+                <input id="amount-slider" type="range" min="50000" max="2500000" step="25000" class="w-full h-7 cursor-pointer">
+                <div class="flex items-center justify-between text-muted figure text-mono-sm"><span>₹50,000</span><span>₹25,00,000</span></div>
+              </div>
+
+              <div id="tenure-block" class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="tenure-slider" class="label">4. Tenure</label>
+                  <span id="tenure-display" class="figure text-mono-md text-secondary">–</span>
+                </div>
+                <input id="tenure-slider" type="range" min="12" max="120" step="1" class="w-full h-7 cursor-pointer">
+                <div class="flex items-center justify-between text-muted figure text-mono-sm"><span>12 months</span><span>120 months</span></div>
+                <label class="flex flex-wrap items-center gap-2 hint">or a maturity date <input id="maturity-date" type="date" class="field w-auto py-1.5"><button id="clear-date" type="button" hidden class="font-body text-label-sm text-primary underline">Use the slider</button></label>
+              </div>
+
+              <fieldset class="flex flex-col gap-2"><legend class="label mb-2">5. Could you need the money early?</legend><div id="need-chips" class="flex flex-wrap gap-2"></div></fieldset>
+              <fieldset class="flex flex-col gap-2"><legend class="label mb-2">6. How would you open it?</legend><div id="channel-chips" class="flex flex-wrap gap-2"></div></fieldset>
+              <fieldset class="flex flex-col gap-2">
+                <div id="pin-block" class="flex flex-col gap-1.5"><label for="pin-code" class="label">7. Your PIN code <span class="font-normal text-muted">(optional)</span></label><div class="flex items-center gap-2 text-[18px] text-primary"><svg class="icon"><use href="#i-pin"/></svg><input id="pin-code" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="6 digits, e.g. 560001" class="field w-48 figure"></div><p id="pin-hint" class="hint"></p></div></fieldset>
+              <fieldset class="flex flex-col gap-2"><legend class="label mb-2">8. Risk comfort</legend><div id="risk-chips" class="flex flex-wrap gap-2"></div><p id="risk-hint" class="hint"></p></fieldset>
+              <fieldset class="flex flex-col gap-2"><legend class="label mb-2">9. Where <span class="font-normal text-muted">(banks with a branch confirmed there)</span></legend><div id="place-chips" class="flex flex-wrap gap-2"></div></fieldset>
+              <fieldset class="flex flex-col gap-2"><legend class="label mb-2">10. Bank types <span class="font-normal text-muted">(pick any; none means all)</span></legend><div id="type-chips" class="flex flex-wrap gap-2"></div></fieldset>
+              <div class="flex flex-col gap-2 pt-2 border-t border-line">
+                <button id="go" type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-md bg-primary text-on-primary font-body text-title-md shadow-md hover:bg-primary-container transition-colors duration-state">Show my options <svg class="icon text-[20px]"><use href="#i-right"/></svg></button>
+                <p id="stale-hint" hidden class="font-body text-label-lg text-primary" role="status">You changed an answer. Press “Show my options” to update the result.</p>
+                <p class="hint">A suggestion only. You decide.</p>
+              </div>
+            </form>
+
+            <div id="result-panel" hidden class="lg:col-span-7 card p-5 sm:p-6 flex flex-col gap-6">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div class="flex flex-col">
+                  <span id="headline-label" class="font-body text-label-sm text-muted">Maturity value, first option</span>
+                  <div class="flex flex-wrap items-baseline gap-x-3">
+                    <span id="headline-value" class="font-display text-display-sm md:text-display-md text-ink tabular-nums">–</span>
+                    <span id="headline-gain" class="figure text-mono-md text-secondary"></span>
+                  </div>
+                  <span id="headline-bank" class="hint"></span>
+                </div>
+                <div role="tablist" aria-label="View" class="inline-flex items-center gap-1 p-1 rounded-md bg-chip border border-line">
+                  <button type="button" role="tab" id="tab-growth" aria-selected="true" aria-controls="panel-growth" class="view-tab"><svg class="icon text-[16px]"><use href="#i-chart"/></svg>Growth</button>
+                  <button type="button" role="tab" id="tab-split" aria-selected="false" aria-controls="panel-split" class="view-tab"><svg class="icon text-[16px]"><use href="#i-split"/></svg>Insured split</button>
+                </div>
+              </div>
+
+              <div id="panel-growth" role="tabpanel" aria-labelledby="tab-growth" class="flex flex-col gap-2">
+                <div class="w-full rounded-md bg-panel border border-line p-4">
+                  <svg id="growth-svg" viewBox="0 0 600 230" class="w-full h-56 overflow-visible" role="img" aria-label="Growth of the deposit over its tenure"></svg>
+                </div>
+                <p id="growth-note" class="hint"></p>
+              </div>
+              <div id="panel-split" role="tabpanel" aria-labelledby="tab-split" hidden class="flex flex-col gap-3">
+                <p id="split-note" class="hint"></p>
+                <div id="split-rows" class="flex flex-col gap-3"></div>
+              </div>
+
+              <div id="insured-box" class="p-4 rounded-md bg-chip border border-line flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-col"><span class="font-body text-label-sm text-muted">Insured share at this one bank</span><span id="insured-value" class="figure text-mono-lg text-secondary">–</span></div>
+                <span id="insured-note" class="hint max-w-xs sm:text-right"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Options -->
+      <section id="options" hidden class="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-section scroll-mt-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div class="flex flex-col gap-2 glass">
+            <h2 class="font-display text-headline-lg text-ink">Options that fit what you told us</h2>
+            <p id="options-sub" class="font-body text-body-lg text-muted max-w-prose">The closest match comes first, with the reasons. Every other option follows, ranked.</p>
+          </div>
+        </div>
+        <div id="advice" aria-live="polite"></div>
+        <h3 id="all-title" class="font-display text-headline-md text-ink mb-4" hidden>All options, ranked</h3>
+        <div id="filter-tabs" role="tablist" aria-label="Filter by bank type" class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-chip border border-line mb-5"></div>
+        <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch" aria-live="polite"></div>
+        <div id="empty-state" hidden class="card p-6 sm:p-8 flex flex-col gap-3"></div>
+        <ul id="notes" class="mt-8 flex flex-col gap-1.5 hint list-disc pl-5"></ul>
+        <details id="dropped-box" class="mt-4 hint" hidden><summary class="cursor-pointer font-body text-label-lg text-ink">Institutions not shown, and why</summary><ul id="dropped-list" class="mt-2 flex flex-col gap-1 list-disc pl-5"></ul></details>
+        <p id="disclaimer" class="mt-6 font-body text-title-md text-ink"></p>
+      </section>
+
+      <!-- Compare -->
+      <section id="compare" hidden class="relative overflow-hidden py-12 lg:py-section scroll-mt-16">
+        <svg class="deco text-primary opacity-[0.14] w-[560px] h-[360px] -right-24 top-6" viewBox="0 0 560 360" aria-hidden="true"><path d="M20 320h520M20 320V30" stroke-width="3"/><path d="M40 270l90-60 80 30 100-110 90 40 110-120" stroke-width="5"/><circle cx="130" cy="210" r="9" stroke-width="4"/><circle cx="310" cy="130" r="9" stroke-width="4"/><circle cx="510" cy="50" r="9" stroke-width="4"/></svg>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6">
+          <div class="flex flex-col gap-2 mb-6 glass self-start md:max-w-2xl">
+            <h2 class="font-display text-headline-lg text-ink">Compare the top 5</h2>
+            <p class="font-body text-body-lg text-muted max-w-prose">Pick one thing to compare. Tap any bar or dot to open that bank's figures.</p>
+          </div>
+          <div id="feature-tabs" class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="What to compare"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-7 card p-5 sm:p-6 flex flex-col gap-3">
+              <div><h3 id="feature-title" class="font-body text-title-lg text-ink"></h3><p id="feature-plain" class="hint"></p></div>
+              <div id="feature-chart" class="flex flex-col gap-1"></div>
+              <div id="health-legend" class="flex flex-wrap gap-2 pt-2 border-t border-line"></div>
+            </div>
+            <div class="lg:col-span-5 card p-5 sm:p-6 flex flex-col gap-3">
+              <div><h3 class="font-body text-title-lg text-ink">Return against safety</h3><p class="hint">Each dot is one option. Higher means more return. Further right means safer.</p></div>
+              <div class="relative"><svg id="scatter" viewBox="0 0 420 300" class="w-full h-auto overflow-visible" role="img" aria-label="Each option plotted by safety and effective yield"></svg>
+              <div id="tip" hidden class="absolute z-10 pointer-events-none rounded-md bg-card border border-line shadow-md px-3 py-2 font-body text-label-sm text-ink"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Method -->
+      <section id="method" class="relative overflow-hidden py-12 lg:py-section scroll-mt-16">
+        <svg class="deco text-secondary opacity-[0.16] w-[420px] h-[420px] -left-32 -bottom-32" viewBox="0 0 420 420" aria-hidden="true"><circle cx="210" cy="210" r="80" stroke-width="2"/><circle cx="210" cy="210" r="140" stroke-width="2"/><circle cx="210" cy="210" r="200" stroke-width="2" stroke-dasharray="4 10"/></svg>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div class="lg:col-span-5 flex flex-col gap-4 glass">
+            <h2 class="font-display text-headline-lg text-ink">How DepositIQ assesses every option</h2>
+            <p class="font-body text-body-lg text-muted text-pretty">Formulas pick and rank the options. No bank pays to appear, and no position is for sale.</p>
+            <div class="card p-4"><p class="font-body text-label-sm text-muted mb-2">Not loaded yet, so not used in any score</p><ul id="not-loaded" class="flex flex-wrap gap-2"></ul></div>
+          </div>
+          <div class="lg:col-span-7 flex flex-col gap-4 glass">
+            <div class="flex items-start gap-3"><svg class="icon text-secondary text-[24px] mt-0.5"><use href="#i-check"/></svg><div><h3 class="font-body text-title-md text-ink">Gates first</h3><p class="hint">An option is dropped if the bank does not offer that deposit, has no rate for your tenure, is not among the bank types you picked, or falls below the safety level for your risk comfort.</p></div></div>
+            <div class="flex items-start gap-3"><svg class="icon text-secondary text-[24px] mt-0.5"><use href="#i-check"/></svg><div><h3 class="font-body text-title-md text-ink">A stability score from published ratios</h3><p class="hint">Capital, bad loans, provisions, profit and liquidity are each scored between fixed limits, then averaged. At least four of six ratios must be published. Bands: Strong 75+, Sound 60–74, Watch 50–59, Weak below 50.</p></div></div>
+            <div class="flex items-start gap-3"><svg class="icon text-secondary text-[24px] mt-0.5"><use href="#i-check"/></svg><div><h3 class="font-body text-title-md text-ink">Insurance counted on principal plus interest</h3><p class="hint">Deposit insurance covers a limited amount per depositor per bank, interest included. Each suggested deposit is sized so its maturity value stays inside the cover.</p></div></div>
+            <div class="flex items-start gap-3"><svg class="icon text-secondary text-[24px] mt-0.5"><use href="#i-check"/></svg><div><h3 class="font-body text-title-md text-ink">A fit score you can read</h3><p class="hint">Safety and return are weighted by your risk comfort. A part with no data is left out, never guessed.</p></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="glass-bar border-t border-line py-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+        <div class="flex flex-col gap-1.5 max-w-prose">
+          <span class="font-display text-headline-md text-ink">DepositIQ</span>
+          <p class="hint">General information, not financial advice. DepositIQ never calls you and never asks for money, passwords or OTPs. It does not open accounts or move money.</p>
+        </div>
+        <div class="flex items-center gap-3 hint">A product of <span class="bg-white rounded-md px-2.5 py-1.5 inline-flex border border-line"><img src="logo.png" alt="Upskillize, Excel Beyond" class="h-8 w-auto"></span></div>
+      </div>
+    </footer>
+
+    <!-- Details dialog -->
+    <div id="modal" hidden class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-scrim" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-t-xl sm:rounded-xl bg-card border border-line shadow-lg p-5 sm:p-6 flex flex-col gap-5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col gap-1.5"><span id="modal-type" class="figure text-mono-md text-primary"></span><h3 id="modal-title" class="font-display text-headline-lg text-ink"></h3><div id="modal-tags" class="flex flex-wrap gap-2"></div></div>
+          <button id="modal-close" type="button" aria-label="Close" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-chip text-ink text-[20px] flex-none"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div id="modal-body" class="flex flex-col gap-5"></div>
+        <form id="feedback-form" class="flex flex-col gap-2 pt-4 border-t border-line">
+          <label for="feedback-text" class="label">Is a figure wrong? Tell us.</label>
+          <textarea id="feedback-text" rows="2" maxlength="1000" required class="field" placeholder="For example: the 2 to 3 year rate changed on 20 December"></textarea>
+          <div class="flex items-center gap-3"><button type="submit" class="px-4 py-2.5 rounded-md bg-primary text-on-primary font-body text-label-lg hover:bg-primary-container transition-colors duration-state">Send report</button><span id="feedback-status" class="hint" role="status"></span></div>
+          <p class="hint">Do not type card, account or ID numbers. Long numbers are removed before saving.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <button id="chat-open" type="button" class="chat-fab inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-primary text-on-primary font-body text-label-lg shadow-lg hover:opacity-90 transition-opacity duration-state"><svg class="icon text-[20px]"><use href="#i-chat"/></svg>Ask DepositIQ</button>
+  <section id="chat" hidden class="chat-panel card shadow-lg flex flex-col overflow-hidden" role="dialog" aria-labelledby="chat-title">
+    <header class="flex items-center justify-between gap-3 px-4 py-3 bg-primary text-on-primary">
+      <div class="flex flex-col"><h2 id="chat-title" class="font-body text-title-md">DepositIQ assistant</h2><span class="font-body text-label-sm opacity-90">AI. It suggests, you decide.</span></div>
+      <button id="chat-close" type="button" aria-label="Close the assistant" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-[18px] hover:opacity-80"><svg class="icon"><use href="#i-close"/></svg></button>
+    </header>
+    <div id="chat-log" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3 bg-panel" aria-live="polite"></div>
+    <div id="chat-ideas" class="flex flex-wrap gap-2 px-4 pt-3"></div>
+    <form id="chat-form" class="flex items-end gap-2 p-3 border-t border-line" autocomplete="off">
+      <label class="sr-only" for="chat-input">Your question</label>
+      <textarea id="chat-input" rows="2" maxlength="1000" class="field flex-1 resize-none" placeholder="For example: I am 62 and have ₹4 lakh for 2 years"></textarea>
+      <button id="chat-send" type="submit" aria-label="Send" class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-primary text-on-primary text-[20px] flex-none"><svg class="icon"><use href="#i-send"/></svg></button>
+    </form>
+    <p class="hint px-4 pb-3">Never type a PAN, Aadhaar, account or card number, a password or an OTP. Your messages go to an AI service to be answered and are not saved by DepositIQ.</p>
+  </section>
+  <script src="app.js?v=18"></script>
+</body>
+</html>

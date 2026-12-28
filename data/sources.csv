@@ -1,0 +1,3 @@
+bank,deposit_type,base_category,url,enabled
+Federal Bank,NRE,NRI,https://www.federal.bank.in/nre-fixed-deposits,yes
+ICICI Bank,NRE,NRI,https://www.icici.bank.in/nri-banking/deposits/fixed-deposit/fd-interest-rates,yes

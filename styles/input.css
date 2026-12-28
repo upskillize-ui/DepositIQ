@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light mode: warm paper, terracotta actions, forest teal for positive values. */
+:root {
+  --primary: #932C17; --on-primary: #FFFFFF; --primary-container: #B4432C;
+  --secondary: #1C6A56; --secondary-container: #A4EFD5; --on-secondary-container: #226E5A;
+  --tertiary-container: #007288; --on-tertiary-container: #C1EFFF;
+  --error-container: #FFDAD6; --on-error-container: #93000A;
+  --warn-container: #FFE7B8; --on-warn-container: #5C3B00;
+  --surface: #FFF8F6; --card: #FFFFFF; --panel: #FFF0EE; --chip: #FFF0EE; --chip-hover: #FFE9E5;
+  --track: #F4DED9; --ink: #241916; --muted: #58423D; --outline: #8B716C; --line: #DFC0B9;
+  --scrim: rgba(59, 45, 43, 0.6);
+  /* The picture behind the page, and the soft layers that keep words readable on top of it. */
+  --photo: url('bg-light.jpg?v=14');
+  --photo-veil: linear-gradient(rgba(255,248,246,.20), rgba(255,248,246,.20));     /* picture stays 80% visible */
+  --halo: rgba(255,248,246,.9); --haze: rgba(255,248,246,.80); --fade: rgba(255,248,246,.72); --glass-bar: rgba(255,248,246,.86);
+  /* Health colours: green shades for healthy, orange for watch, red for weak. Always shown with a word. */
+  --h-strong: #1E8E57; --h-strong-c: #D3F1DF; --on-h-strong: #14613B;
+  --h-sound: #5E9A2E; --h-sound-c: #E3F2CF; --on-h-sound: #35651F;
+  --h-watch: #C9720F; --h-watch-c: #FFE3BF; --on-h-watch: #8A4B00;
+  --h-weak: #D2372B; --h-weak-c: #FFDAD4; --on-h-weak: #9B1C13;
+  --h-unknown: #9A8F8B; --h-unknown-c: #EFE4E1; --on-h-unknown: #4A3F3C;
+}
+
+/* Dark mode: obsidian navy, champagne gold actions, celadon for positive values. */
+.dark {
+  --primary: #E0C297; --on-primary: #3F2D0E; --primary-container: #C2A67D;
+  --secondary: #A7CEC7; --secondary-container: #2A4F4A; --on-secondary-container: #99C0B9;
+  --tertiary-container: #9FABC1; --on-tertiary-container: #343F52;
+  --error-container: #930009; --on-error-container: #FFDAD5;
+  --warn-container: #4A3A12; --on-warn-container: #F3D38A;
+  --surface: #0A1325; --card: #162032; --panel: #121B2D; --chip: #212A3C; --chip-hover: #2C3548;
+  --track: #2C3548; --ink: #D9E2FB; --muted: #BBC6E3; --outline: #8691AB; --line: #3C475E;
+  --scrim: rgba(5, 14, 31, 0.8);
+  --photo: url('bg-dark.jpg?v=14');
+  --photo-veil: linear-gradient(rgba(10,19,37,.20), rgba(10,19,37,.20));
+  --halo: rgba(6,12,26,.9); --haze: rgba(8,14,30,.74); --fade: rgba(8,14,30,.70); --glass-bar: rgba(10,19,37,.84);
+  --h-strong: #3CCB86; --h-strong-c: #123D2A; --on-h-strong: #9FE3BF;
+  --h-sound: #A5D364; --h-sound-c: #2B3F17; --on-h-sound: #CDE8A6;
+  --h-watch: #F2A541; --h-watch-c: #4A3210; --on-h-watch: #FFC98A;
+  --h-weak: #F2685C; --h-weak-c: #5C1512; --on-h-weak: #FFB4AB;
+  --h-unknown: #6F7B94; --h-unknown-c: #2A3347; --on-h-unknown: #C9D2E8;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  html { background: var(--surface); }
+  body { @apply text-ink font-body antialiased; position: relative; }
+  /* One picture, fixed behind the whole page. A fixed layer is used because it also stays still on phones. */
+  body::before { content: ''; position: fixed; inset: -14px; z-index: -1; filter: blur(1.6px); background-image: var(--photo-veil), var(--photo);
+                 background-size: cover; background-position: center; background-repeat: no-repeat; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  input[type='range'] { accent-color: var(--primary); }
+  svg.icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2;
+             stroke-linecap: round; stroke-linejoin: round; flex: none; }
+}
+
+@layer components {
+  .label { @apply font-body text-label-lg text-ink; }
+  .hint { @apply font-body text-body-md text-muted; }
+  .figure { @apply font-mono tabular-nums; }
+  .card { @apply rounded-lg bg-card border border-line shadow-sm; }
+  .pill { @apply inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full border font-body
+          text-label-sm transition-colors duration-state; }
+  .pill-off { @apply bg-chip text-ink border-line hover:bg-chip-hover; }
+  .pill-on { @apply bg-primary text-on-primary border-primary; }
+  .field { @apply w-full rounded-md bg-card border border-line text-ink font-body text-body-md px-3 py-2.5; }
+  .tag { @apply inline-flex items-center gap-1 font-body text-label-sm px-2.5 py-1 rounded-full; }
+  .view-tab, .filter-tab { @apply inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-md font-body
+                           text-label-sm text-muted transition-colors duration-state; }
+  .view-tab[aria-selected='true'], .filter-tab[aria-selected='true'] { @apply bg-card text-primary shadow-sm; }
+  .fact dt { @apply font-body text-label-sm text-muted; }
+  .fact dd { @apply figure text-mono-md text-ink; }
+  .deco { @apply absolute pointer-events-none select-none; fill: none; stroke: currentColor; }
+  .dots { background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px); background-size: 22px 22px; }
+  .tile { @apply rounded-lg bg-chip border border-line p-4; }
+  .sect { @apply rounded-lg border border-line bg-card p-4 sm:p-5; }
+  .sect > h4 { @apply font-body text-title-md text-ink mb-3 flex items-center gap-2; }
+  .bar-row { @apply w-full text-left rounded-md px-2 py-2 transition-colors duration-state hover:bg-chip focus-visible:bg-chip; }
+  .grow-bar { transition: width 600ms cubic-bezier(0.2, 0, 0, 1); }
+  .dot { cursor: pointer; transition: r 120ms ease-out, opacity 120ms ease-out; }
+  .dot:hover, .dot:focus { r: 11; outline: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0ms !important; }
+}
+
+/* The picture is clearly visible everywhere. Words that sit straight on it get a soft haze behind them:
+   no box and no edge, just the picture melting towards the page colour right behind the words. */
+.glass { position: relative; isolation: isolate; text-shadow: 0 0 2px var(--halo), 0 0 10px var(--halo); }
+.glass::before { content: ''; position: absolute; inset: -1.1rem -1.4rem; z-index: -1; border-radius: 40px;
+                 background: var(--haze); filter: blur(20px); pointer-events: none; }
+.glass .text-muted, .glass .hint { color: var(--ink); }
+.glass .card, .glass .pill, .glass a, .glass button, .glass .rounded-full { text-shadow: none; }
+.glass .card .text-muted, .glass .card .hint { color: var(--muted); }
+/* The opening section fades gently towards the page colour on the side that holds the words. */
+.fade-left::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+                     background: linear-gradient(90deg, var(--fade) 0%, var(--fade) 22%, transparent 58%); }
+.glass-bar { background: var(--glass-bar); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.deco { display: none; }
+.chat-panel { position: fixed; right: 1rem; bottom: 5.5rem; width: min(26rem, calc(100vw - 2rem)); height: min(36rem, calc(100vh - 7.5rem)); z-index: 45; }
+.chat-fab { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; }
+.bubble { max-width: 88%; padding: .65rem .9rem; border-radius: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }

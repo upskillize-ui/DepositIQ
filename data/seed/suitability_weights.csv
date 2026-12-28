@@ -1,0 +1,6 @@
+part,low,medium,high
+safety,45,35,20
+return,25,35,50
+liquidity,15,15,15
+access,10,10,10
+extras,5,5,5
