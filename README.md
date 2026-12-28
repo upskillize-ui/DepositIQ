@@ -38,7 +38,7 @@ The form works without it. To use the "Ask DepositIQ" chat:
 | AI assistant | Groq (free tier). Anthropic, OpenRouter or Ollama also work; see `.env.example`. |
 | Rate collector | Python script that reads bank rate pages and queues changes for approval at `/admin.html` |
 | Data | CSV files in `data/seed/`, loaded at start-up |
-| Tests | pytest, 81 tests |
+| Tests | pytest, 111 tests |
 
 ## Folders
 
@@ -55,7 +55,7 @@ The form works without it. To use the "Ask DepositIQ" chat:
 
 | Task | How |
 | --- | --- |
-| Run the tests | `python -m pytest` (81 should pass) |
+| Run the tests | `python -m pytest` (111 should pass) |
 | Reload data after editing a CSV | Stop the app, delete `depositiq.db`, start it again |
 | Open the rate approval page | Set `ADMIN_TOKEN` in `.env`, then open `/admin.html` |
 | Run the rate collector once | `python -m collector.run` |
@@ -64,7 +64,7 @@ The form works without it. To use the "Ask DepositIQ" chat:
 
 - Some bank figures come from news reports or older quarters, not the banks' own filings. The app marks these, and marks every rate older than 7 days "Confirm with bank".
 - A figure that is not published shows "Not published". Nothing is estimated.
-- The Docker files are included but have not been tested.
+- The Docker files were built and run with PostgreSQL on 28 Dec 2026. They have not been run on a public server yet.
 - Not built yet: login, saved searches, branch search by PIN code, early-withdrawal penalties.
 
 Full details (data loaded, scoring settings, screens, hosting): [docs/DETAILS.md](docs/DETAILS.md)

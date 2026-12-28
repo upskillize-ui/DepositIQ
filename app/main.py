@@ -7,6 +7,7 @@ Guests can search without logging in. Nothing about a guest search is saved.
 """
 import asyncio
 import hmac
+import math
 import os
 import re
 import time
@@ -14,12 +15,13 @@ from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -79,37 +81,61 @@ async def lifespan(app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="DepositIQ", version="0.1.0", lifespan=lifespan)
+# The interactive API pages (/docs, /openapi.json) list every address, the admin ones included.
+# They stay off unless DEPOSITIQ_DOCS=1 is set, which is for a developer's own computer only.
+_DOCS = os.environ.get("DEPOSITIQ_DOCS") == "1"
+app = FastAPI(title="DepositIQ", version="0.1.0", lifespan=lifespan,
+              docs_url="/docs" if _DOCS else None, redoc_url=None, openapi_url="/openapi.json" if _DOCS else None)
+
+
+@app.exception_handler(RequestValidationError)
+async def bad_input(request: Request, error: RequestValidationError):
+    """Say what was wrong without sending the person's input back. (Echoing it also crashed on values like NaN.)"""
+    return JSONResponse({"detail": [{"type": e.get("type"), "loc": list(e.get("loc", ())), "msg": e.get("msg")}
+                                    for e in error.errors()]}, status_code=422)
+
 
 # ---------------------------------------------------------------- protection
 _hits: dict[str, deque] = defaultdict(deque)
 _chat_hits: dict[str, deque] = defaultdict(deque)
 RATE_LIMIT, RATE_WINDOW = 120, 60     # requests per IP per minute, for /api
 CHAT_LIMIT = 12                       # assistant messages per IP per minute; each one costs money
+MAX_BODY = 200_000                    # bytes; the largest honest request is far smaller
+MAX_TRACKED = 20_000                  # visitors remembered by the limiter before it clears out idle ones
+
+
+def _allow(store: dict, key: str, now: float, limit: int) -> bool:
+    """One visitor's count for the last minute. Idle visitors are forgotten so the memory used stays small."""
+    if len(store) > MAX_TRACKED:
+        for name in [k for k, w in store.items() if not w or now - w[-1] > RATE_WINDOW]:
+            del store[name]
+    window = store[key]
+    while window and now - window[0] > RATE_WINDOW:
+        window.popleft()
+    if len(window) >= limit:
+        return False
+    window.append(now)
+    return True
 
 
 @app.middleware("http")
 async def protect(request: Request, call_next):
     if request.url.path.startswith("/api/"):
         now, key = time.monotonic(), request.client.host if request.client else "unknown"
-        window = _hits[key]
-        while window and now - window[0] > RATE_WINDOW:
-            window.popleft()
-        if len(window) >= RATE_LIMIT:
+        if not _allow(_hits, key, now, RATE_LIMIT):
             return JSONResponse({"detail": "Too many requests. Please wait a minute."}, status_code=429)
-        window.append(now)
-        if request.url.path == "/api/chat":
-            chats = _chat_hits[key]
-            while chats and now - chats[0] > RATE_WINDOW:
-                chats.popleft()
-            if len(chats) >= CHAT_LIMIT:
-                return JSONResponse({"detail": "Too many questions in a minute. Please wait a little."}, status_code=429)
-            chats.append(now)
+        if request.url.path == "/api/chat" and not _allow(_chat_hits, key, now, CHAT_LIMIT):
+            return JSONResponse({"detail": "Too many questions in a minute. Please wait a little."}, status_code=429)
+        length = request.headers.get("content-length", "")
+        if length.isdigit() and int(length) > MAX_BODY:
+            return JSONResponse({"detail": "That request is too large."}, status_code=413)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+    if request.url.scheme == "https":       # tells the browser to use https only, once the site is served over https
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
@@ -136,7 +162,7 @@ def load_data(session: Session) -> dict:
     products = {p.id: p for p in session.scalars(select(m.DepositProduct))}
     slabs: dict[int, list] = defaultdict(list)
     for s in session.scalars(select(m.RateSlab).where(m.RateSlab.effective_to.is_(None),
-                                                      m.RateSlab.status == "approved")):
+                                                      m.RateSlab.status == "approved").order_by(m.RateSlab.id)):
         p = products[s.product_id]
         slabs[p.bank_id].append({"deposit_type": p.deposit_type, "category": s.category, "min_days": s.min_days,
                                  "max_days": s.max_days, "min_amount": s.min_amount, "max_amount": s.max_amount,
@@ -201,15 +227,27 @@ class SearchRequest(BaseModel):
     deposit_type: Literal["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO", "FCNR", "Bulk", "Company"]
     profile: Literal["individual", "senior", "nri", "minor", "joint", "huf", "business", "trust"]
     place: Literal["Latur"] | None = None            # show only institutions with a branch confirmed there
-    amount: float = Field(ge=1000, le=1_000_000_000)
+    amount: float = Field(ge=1000, le=1_000_000_000, allow_inf_nan=False)
     tenure_days: int | None = Field(default=None, ge=7, le=3650)
     maturity_date: date | None = None
     need_early: Literal["no", "maybe", "yes"] = "no"
     risk: Literal["low", "medium", "high"] = "low"
-    bank_types: list[str] = Field(default_factory=list, max_length=12)
+    bank_types: list[Annotated[str, Field(max_length=60)]] = Field(default_factory=list, max_length=12)
     holdings: dict[str, float] = Field(default_factory=dict, max_length=30)
     channel: Literal["online", "branch"] = "online"
     pin_code: str | None = Field(default=None, pattern=r"^[1-9][0-9]{5}$")
+
+    @field_validator("holdings")
+    @classmethod
+    def _real_holdings(cls, held: dict[str, float]) -> dict[str, float]:
+        """Money already held at a bank: bank id -> rupees. A negative or not-a-number amount would wrongly
+        enlarge the insured room, so it is refused."""
+        for bank, rupees in held.items():
+            if not (bank.isdigit() and len(bank) <= 9):
+                raise ValueError("holdings must be listed by bank id")
+            if not math.isfinite(rupees) or not 0 <= rupees <= 1_000_000_000:
+                raise ValueError("each holding must be an amount from 0 to 100 crore")
+        return held
 
 
 class FeedbackRequest(BaseModel):
@@ -229,7 +267,7 @@ def meta(session: Session = Depends(get_session)):
     data = load_data(session)
     coverage: dict[tuple, dict] = {}
     for bank in data["banks"]:
-        for combo in {(s["deposit_type"], s["category"]) for s in bank["slabs"]}:
+        for combo in sorted({(s["deposit_type"], s["category"]) for s in bank["slabs"]}):
             entry = coverage.setdefault(combo, {"deposit_type": combo[0], "category": combo[1],
                                                 "institutions": 0, "slabs": 0})
             entry["institutions"] += 1
@@ -245,7 +283,7 @@ def meta(session: Session = Depends(get_session)):
         "institutions": len(data["banks"]),
         "institutions_with_rates": sum(1 for b in data["banks"] if b["slabs"]),
         "rate_slabs": sum(len(b["slabs"]) for b in data["banks"]),
-        "coverage": list(coverage.values()),
+        "coverage": [coverage[k] for k in sorted(coverage)],      # same order on every database and every start
         "rates_from": min(days).isoformat() if days else None,
         "rates_to": max(days).isoformat() if days else None,
         "assistant": agent.is_on(),
@@ -388,24 +426,39 @@ def feedback(body: FeedbackRequest, session: Session = Depends(get_session)):
 
 
 # ---------------------------------------------------------------- the AI assistant
+USER_TURN_MAX, ASSISTANT_TURN_MAX = 1500, 8000
+
+
 class ChatTurn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=1500)
+    # The page sends earlier assistant replies back as history, and a reply can be longer than a question.
+    content: str = Field(min_length=1, max_length=ASSISTANT_TURN_MAX)
+
+    @field_validator("content")
+    @classmethod
+    def _question_length(cls, text: str, info) -> str:
+        if info.data.get("role") == "user" and len(text) > USER_TURN_MAX:
+            raise ValueError(f"A question can have at most {USER_TURN_MAX} characters")
+        return text
 
 
-class PageNow(BaseModel):
-    """The answers the page is showing results for, so the assistant can explain what the person sees."""
+class PageAnswers(BaseModel):
+    """One set of answers the page showed results for."""
     model_config = ConfigDict(extra="forbid")
     deposit_type: Literal["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO", "FCNR", "Bulk", "Company"]
     profile: Literal["individual", "senior", "nri", "minor", "joint", "huf", "business", "trust"]
-    amount: float = Field(ge=1000, le=1_000_000_000)
+    amount: float = Field(ge=1000, le=1_000_000_000, allow_inf_nan=False)
     tenure_months: int = Field(ge=1, le=120)
     risk: Literal["low", "medium", "high"]
     need_early: Literal["no", "maybe", "yes"]
     place: Literal["Latur"] | None = None                                   # "Banks in Latur", chosen or set by a Latur PIN code
-    bank_types: list[str] = Field(default_factory=list, max_length=12)      # empty means every type
-    previous: "PageNow | None" = None       # the answers behind the result shown just before this one
+    bank_types: list[Annotated[str, Field(max_length=60)]] = Field(default_factory=list, max_length=12)   # empty means every type
+
+
+class PageNow(PageAnswers):
+    """The answers the page is showing results for, so the assistant can explain what the person sees."""
+    previous: PageAnswers | None = None     # the answers behind the result shown just before this one (one step only)
 
 
 class ChatRequest(BaseModel):
@@ -435,7 +488,7 @@ def _agent_tools(session: Session) -> dict:
             "options_found": len(found["options"]), "left_out": len(found["dropped"]),
             "notes": found["notes"], "disclaimer": found["disclaimer"],
             "_applied": {"deposit_type": request.deposit_type, "profile": request.profile, "amount": request.amount,
-                         "months": months, "risk": request.risk, "need_early": request.need_early},
+                         "months": months, "risk": request.risk, "need_early": request.need_early, "place": request.place},
         }
 
     def get_bank_figures(given: dict) -> dict:
@@ -469,12 +522,12 @@ _ANSWER_LABELS = {"profile": "Who is depositing", "deposit_type": "Deposit type"
 def _page_context(page: PageNow, session: Session) -> dict:
     """What the person is looking at, recomputed here from their answers so every figure is the engine's own.
     Includes the result shown just before, so the assistant can explain a change."""
-    def run(p: PageNow) -> dict:
+    def run(p: PageAnswers) -> dict:
         return search(SearchRequest(deposit_type=p.deposit_type, profile=p.profile, amount=p.amount,
                                     tenure_days=round(p.tenure_months * 365 / 12), risk=p.risk, need_early=p.need_early,
                                     place=p.place, bank_types=p.bank_types), session)
 
-    def said(p: PageNow) -> dict:
+    def said(p: PageAnswers) -> dict:
         return {"Who is depositing": PROFILES[p.profile][0], "Deposit type": DEPOSIT_TYPES[p.deposit_type], "Amount": p.amount,
                 "Tenure in months": p.tenure_months, "Risk comfort": p.risk, "Could need the money early": p.need_early,
                 "Where": f"Only banks with a branch confirmed in {p.place}" if p.place else "All of India",
@@ -537,7 +590,8 @@ def admin(request: Request) -> None:
     token = os.environ.get("ADMIN_TOKEN", "")
     if len(token) < 16:
         raise HTTPException(status_code=503, detail="The admin page is off. Set ADMIN_TOKEN (16 characters or more) in .env.")
-    if not hmac.compare_digest(request.headers.get("x-admin-token", ""), token):
+    given = request.headers.get("x-admin-token", "")
+    if not hmac.compare_digest(given.encode("utf-8", "replace"), token.encode("utf-8")):
         raise HTTPException(status_code=401, detail="Wrong admin token.")
 
 

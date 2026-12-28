@@ -640,7 +640,8 @@
   }
   function applyFromAssistant(a) {
     state.deposit_type = a.deposit_type; state.profile = a.profile; state.amount = a.amount;
-    state.months = Math.min(Math.max(a.months, 12), 120); state.maturity_date = null;
+    state.months = Math.min(Math.max(a.months, 1), 120); state.maturity_date = null;
+    state.place = a.place || null; state.placeByPin = false;      // show the same list the assistant ranked
     state.risk = a.risk; state.need_early = a.need_early; state.bank_types = []; state.filter = 'all';
     $('deposit-type').value = state.deposit_type; $('profile').value = state.profile;
     $('amount-input').value = state.amount; $('amount-slider').value = Math.min(Math.max(state.amount, 50000), 2500000);

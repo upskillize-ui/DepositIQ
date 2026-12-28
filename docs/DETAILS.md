@@ -41,8 +41,8 @@ python -m uvicorn app.main:app --port 8000
 python -m pytest
 ```
 
-81 tests should pass. They cover every formula, the golden cases, and full
-customer journeys against the real seed data.
+111 tests should pass. They cover every formula, the golden cases, full
+customer journeys against the real seed data, and hostile or broken input.
 
 ## What is in the folder
 
@@ -151,16 +151,18 @@ These are first settings, not tested rules. They live in
 ## Not built yet
 
 Login and saved searches, branch search by PIN code (no branch data is loaded), early-withdrawal penalties, and
-rate pages for most banks in `data/sources.csv` (two are listed). The Docker files do not yet pass the AI key and
-admin token through; add them to `docker-compose.yml` before hosting.
+rate pages for most banks in `data/sources.csv` (two are listed). The Docker files now pass the AI key and
+admin token through from `.env`.
 
 ## Hosting later
 
 `docker compose up --build` starts the app with PostgreSQL. Copy `.env.example`
-to `.env` and set a real password first. These Docker files have **not been
-run or tested yet**. Before any public release: put the app behind HTTPS, move
-the request limit to the gateway or Redis, and complete the legal review listed
-in the build plan.
+to `.env` and set a real password first. These Docker files were built and run
+with PostgreSQL on 28 Dec 2026 and gave the same answers as the SQLite copy. They have
+not been run on a public server yet. Before any public release: put the app behind HTTPS
+(the app port is open to its own computer only, so a web server such as Caddy must sit in
+front), run one copy of the app only (the request limit is kept in that copy's memory),
+and complete the legal review listed in the build plan.
 
 ## 28 Dec 2026: figures filled from unverified sources
 

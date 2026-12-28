@@ -38,17 +38,25 @@ def fetch(url: str) -> str:
     parts = urlparse(url)
     if parts.scheme != "https":
         raise ValueError("only https pages are collected")
-    with httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": AGENT}) as client:
+    def https_only(request: httpx.Request) -> None:     # checked before every request, a redirect's included
+        if request.url.scheme != "https":
+            raise ValueError("only https pages are collected")
+
+    with httpx.Client(timeout=20, follow_redirects=True, max_redirects=5, headers={"User-Agent": AGENT},
+                      event_hooks={"request": [https_only]}) as client:
         robots = robotparser.RobotFileParser()
         answer = client.get(f"https://{parts.netloc}/robots.txt")
         robots.parse(answer.text.splitlines() if answer.status_code == 200 else [])
         if not robots.can_fetch(AGENT, url):
             raise PermissionError("robots.txt does not allow this page")
-        page = client.get(url)
-        page.raise_for_status()
-        if len(page.content) > MAX_BYTES:
-            raise ValueError("page is too large")
-        return page.text
+        with client.stream("GET", url) as page:
+            page.raise_for_status()
+            body = bytearray()
+            for chunk in page.iter_bytes():         # stop while downloading, before a huge page fills the memory
+                body.extend(chunk)
+                if len(body) > MAX_BYTES:
+                    raise ValueError("page is too large")
+            return bytes(body).decode(page.encoding or "utf-8", errors="replace")
 
 
 def _pending_keys(session: Session) -> set:

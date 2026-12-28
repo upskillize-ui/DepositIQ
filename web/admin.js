@@ -16,9 +16,9 @@
       $('status').textContent = d.pending.length + ' change(s) waiting. ' + d.sources.length + ' source page(s) switched on.';
       $('pending').innerHTML = d.pending.map(function (p) {
         var n = p.new, safe = /^https:\/\//.test(n.source) ? n.source : '#';
-        return '<article class="card p-4 flex flex-wrap items-center justify-between gap-3" data-id="' + p.id + '">' +
+        return '<article class="card p-4 flex flex-wrap items-center justify-between gap-3" data-id="' + esc(p.id) + '">' +
           '<div class="flex flex-col gap-1"><strong class="text-title-md">' + esc(n.bank) + ' · ' + esc(n.deposit_type) + ' · ' + esc(n.category) + '</strong>' +
-          '<span>' + esc(n.wording) + ' (' + n.min_days + ' to ' + n.max_days + ' days)</span>' +
+          '<span>' + esc(n.wording) + ' (' + esc(n.min_days) + ' to ' + esc(n.max_days) + ' days)</span>' +
           '<span class="figure text-mono-md">' + (p.old ? Number(p.old.rate).toFixed(2) + '% → ' : 'New row: ') + Number(n.rate).toFixed(2) + '%' +
           (n.large_change ? ' <span class="tag bg-h-weak-container text-on-h-weak-container">Large change. Check carefully.</span>' : '') + '</span>' +
           '<a class="underline text-primary" rel="noopener noreferrer" target="_blank" href="' + esc(safe) + '">Open the source page</a></div>' +
@@ -30,7 +30,7 @@
           call('/api/admin/reviews/' + id, 'POST', { decision: b.getAttribute('data-do') }).then(load).catch(function (e) { $('status').textContent = e.message; });
         });
       });
-      $('runs').innerHTML = d.last_runs.length ? 'Last runs: ' + d.last_runs.map(function (r) { return esc(r.at.slice(0, 16).replace('T', ' ')) + ' · ' + esc(r.result) + ' · ' + r.proposed + ' proposed'; }).join(' | ') : 'The collector has not run yet.';
+      $('runs').innerHTML = d.last_runs.length ? 'Last runs: ' + d.last_runs.map(function (r) { return esc(r.at.slice(0, 16).replace('T', ' ')) + ' · ' + esc(r.result) + ' · ' + esc(r.proposed) + ' proposed'; }).join(' | ') : 'The collector has not run yet.';
     });
   }
 

@@ -95,6 +95,8 @@
 .glass { position: relative; isolation: isolate; text-shadow: 0 0 2px var(--halo), 0 0 10px var(--halo); }
 .glass::before { content: ''; position: absolute; inset: -1.1rem -1.4rem; z-index: -1; border-radius: 40px;
                  background: var(--haze); filter: blur(20px); pointer-events: none; }
+/* On a phone the page edge is 1rem away, so the soft backdrop must not reach past it (it made the page scroll sideways). */
+@media (max-width: 639px) { .glass::before { inset: -1.1rem -1rem; } }
 .glass .text-muted, .glass .hint { color: var(--ink); }
 .glass .card, .glass .pill, .glass a, .glass button, .glass .rounded-full { text-shadow: none; }
 .glass .card .text-muted, .glass .card .hint { color: var(--muted); }

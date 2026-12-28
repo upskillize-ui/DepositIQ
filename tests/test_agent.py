@@ -52,7 +52,7 @@ def test_agent_runs_the_search_tool_and_reports_what_it_applied(client):
     with SessionLocal() as s:
         out = agent.run([{"role": "user", "content": "I am 65. 4 lakh for 28 months."}], _agent_tools(s), post=post)
     assert out["steps"] == ["find_deposit_options"]
-    assert out["applied"] == {"deposit_type": "FD", "profile": "senior", "amount": 400000.0, "months": 28,
+    assert out["applied"] == {"deposit_type": "FD", "profile": "senior", "amount": 400000.0, "months": 28, "place": None,
                               "risk": "low", "need_early": "no"}
     # the figures the model saw are the engine's own, the same the form shows
     seen = post.sent[1]["messages"][-1]["content"][0]["content"]
