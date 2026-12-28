@@ -65,7 +65,7 @@ with sync_playwright() as p:
         page.fill("#amount-input", "400000")
         # every deposit type the page lists, with every kind of depositor, must give at least one option
         listed = page.evaluate("Array.from(document.getElementById('deposit-type').options).map(o => o.value)")
-        check(listed == ["FD", "NRE"], f"[{name}] only deposit types with rates are listed", listed)
+        check(listed == ["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO"], f"[{name}] the eight deposit types are listed", listed)
         empty = []
         for dt in listed:
             page.select_option("#deposit-type", dt)

@@ -41,7 +41,7 @@ python -m uvicorn app.main:app --app-dir backend --port 8000
 python -m pytest          (in the top folder)
 ```
 
-150 tests should pass. They cover every formula, the golden cases, full
+188 tests should pass. They cover every formula, the golden cases, full
 customer journeys against the real seed data, hostile or broken input, and rules
 that must hold for every search. GitHub runs them on every push (`.github/workflows/tests.yml`).
 
@@ -88,7 +88,7 @@ the answer in plain words. It also fills in the form and shows the options on th
 
 ## What data is loaded
 
-- 31 institutions and 295 rate slabs, all for tenures of one year and longer.
+- 37 institutions and 401 rate slabs, all for tenures of one year and longer.
 - **Senior citizens:** fixed deposit rates for 27 institutions. **General public:** 14. **NRIs (NRE):** 6.
 - **Latur, Maharashtra:** 12 institutions have a branch confirmed in Latur district: SBI, HDFC Bank, Axis Bank, IDBI Bank,
   Bank of Maharashtra, Bank of India, Union Bank of India, Maharashtra Gramin Bank, Latur District Central Co-operative
@@ -172,3 +172,16 @@ Some of these figures come from news summaries, rating notes or an older quarter
 published amounts. Each bank's note in "See the figures" says which. Nothing is invented: a figure that was not found anywhere
 still shows "Not loaded". Because LCR and bad-loan cover are part of the health score, loading them moved some scores:
 SBI 68 to 76, HDFC Bank 79 to 77, IDBI Bank 93 to 87.
+
+## 28 Dec 2026, later: more Latur banks
+
+Latur branches confirmed for Bank of Baroda, ICICI Bank and Punjab National Bank (15 institutions in Latur now).
+Union Bank of India rates loaded from a comparison website dated 5 Aug 2026 (unverified; other websites differ).
+Five Latur banks show all 15 figures: SBI, HDFC Bank, Bank of Maharashtra, Bank of Baroda, Union Bank of India.
+
+## 28 Dec 2026, afternoon: more deposit types
+
+Tax-saving deposits (each bank's own 5-year fixed deposit rate, shown for 5 years), savings accounts (7 banks) and
+company deposits (7 finance companies, 1, 3 and 5 years, uninsured, high risk comfort only) now give suggestions.
+All are unverified and marked so. Recurring, flexi and NRO deposits show each bank's fixed deposit rate as a guide, with a note. Current accounts are compared on safety only. FCNR, bulk and company deposits were removed from the list on 28 Dec 2026 because they gave no suggestions on the default answers. The company deposit rates stay in the data files, so the type can be switched back on.
+37 institutions and 401 rate slabs in total.

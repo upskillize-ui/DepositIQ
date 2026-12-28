@@ -21,8 +21,10 @@ from app.main import app
 COVER = 500000
 AMOUNTS = [1000, 430000, 500000, 500001, 1234567, 1000000000]
 TENURES = [7, 364, 365, 444, 852, 1826, 3650]
-CASES = [(d, p, r, place) for d, p in (("FD", "senior"), ("FD", "individual"), ("FD", "nri"), ("NRE", "nri"), ("Savings", "senior"), ("Company", "business"))
+KINDS = ["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO"]
+CASES = [(d, p, r, place) for d, p in [(k, "senior") for k in KINDS] + [("FD", "individual"), ("FD", "nri"), ("RD", "business"), ("NRO", "nri")]
          for r in ("low", "medium", "high") for place in (None, "Latur")]
+GUIDE_RATE = {"RD", "Flexi", "NRO"}        # shown with the bank's fixed deposit rate until their own rates are loaded
 
 
 @pytest.fixture(scope="module")
@@ -70,6 +72,7 @@ def test_every_search_obeys_the_rules(client, banks, deposit_type, profile, risk
         fit = [o["suitability"]["score"] for o in options]
         assert fit == sorted(fit, reverse=True), said
         length = inputs["tenure_days"]
+        assert length == (1826 if deposit_type == "TaxFD" else 365 if deposit_type in ("Savings", "Current") else days), said
         for o in options:
             assert abs(o["maturity_value"] - amount * (1 + o["rate"] / 400) ** (4 * length / 365)) <= 1, said
             assert abs(o["interest"] - (o["maturity_value"] - amount)) <= 1, said
@@ -82,8 +85,14 @@ def test_every_search_obeys_the_rules(client, banks, deposit_type, profile, risk
                 assert o["stability"]["score"] >= 60, said
             if place:
                 assert place in o["places"], said
+            if inputs["deposit_type"] == "Current":                                # no interest; compared on safety only
+                assert o["rate"] == 0 and o["interest"] == 0 and o["bank_type"] != "NBFC", said
+                continue
+            kind, who = inputs["deposit_type"], inputs["category"]
+            if kind in GUIDE_RATE:
+                kind, who = "FD", ("General" if who == "NRI" else who)
             fits = [s for s in banks(o["bank_id"])["slabs"]
-                    if s["deposit_type"] == inputs["deposit_type"] and s["category"] == inputs["category"]
+                    if s["deposit_type"] == kind and s["category"] == who
                     and s["min_days"] <= length <= s["max_days"]
                     and (s["min_amount"] is None or amount >= s["min_amount"])
                     and (s["max_amount"] is None or amount <= s["max_amount"])]

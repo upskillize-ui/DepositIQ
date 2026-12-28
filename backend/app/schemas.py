@@ -10,7 +10,7 @@ from .config import ASSISTANT_TURN_MAX, USER_TURN_MAX
 
 class SearchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    deposit_type: Literal["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO", "FCNR", "Bulk", "Company"]
+    deposit_type: Literal["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO"]
     profile: Literal["individual", "senior", "nri", "minor", "joint", "huf", "business", "trust"]
     place: Literal["Latur"] | None = None            # show only institutions with a branch confirmed there
     amount: float = Field(ge=1000, le=1_000_000_000, allow_inf_nan=False)
@@ -59,7 +59,7 @@ class ChatTurn(BaseModel):
 class PageAnswers(BaseModel):
     """One set of answers the page showed results for."""
     model_config = ConfigDict(extra="forbid")
-    deposit_type: Literal["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO", "FCNR", "Bulk", "Company"]
+    deposit_type: Literal["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO"]
     profile: Literal["individual", "senior", "nri", "minor", "joint", "huf", "business", "trust"]
     amount: float = Field(ge=1000, le=1_000_000_000, allow_inf_nan=False)
     tenure_months: int = Field(ge=1, le=120)

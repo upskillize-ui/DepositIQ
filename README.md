@@ -38,7 +38,7 @@ The form works without it. To use the "Ask DepositIQ" chat:
 | AI assistant | Groq (free tier). Anthropic, OpenRouter or Ollama also work; see `.env.example`. |
 | Rate collector | Python script that reads bank rate pages and queues changes for approval at `/admin.html` |
 | Data | CSV files in `backend/data/seed/`, loaded at start-up |
-| Tests | pytest, 150 tests |
+| Tests | pytest, 188 tests |
 
 ## Folders
 
@@ -59,7 +59,7 @@ The start scripts, `Dockerfile`, `docker-compose.yml`, `render.yaml` and `.env` 
 
 | Task | How |
 | --- | --- |
-| Run the tests | `python -m pytest` in the top folder (150 should pass) |
+| Run the tests | `python -m pytest` in the top folder (188 should pass) |
 | Reload data after editing a CSV | Stop the app, delete `depositiq.db`, start it again |
 | Open the rate approval page | Set `ADMIN_TOKEN` in `.env`, then open `/admin.html` |
 | Run the rate collector once | `cd backend`, then `python -m collector.run` |

@@ -35,12 +35,13 @@ def test_health_and_home_page(client):
 
 def test_seed_loaded_every_row(client):
     meta = client.get("/api/meta").json()
-    assert meta["institutions"] == 31 and meta["rate_slabs"] == 295
-    assert meta["places"][0]["name"] == "Latur" and meta["places"][0]["institutions"] == 12
+    assert meta["institutions"] == 37 and meta["rate_slabs"] == 401
+    assert meta["places"][0]["name"] == "Latur" and meta["places"][0]["institutions"] == 15
     assert "413512" in meta["places"][0]["pin_codes"]
-    assert {d["code"] for d in meta["deposit_types"] if d["has_rates"]} == {"FD", "NRE"}      # the only types the page lists
+    assert all(d["has_rates"] for d in meta["deposit_types"]) and len(meta["deposit_types"]) == 8     # every listed type gives results
     coverage = {(c["deposit_type"], c["category"]): (c["institutions"], c["slabs"]) for c in meta["coverage"]}
-    assert coverage == {("FD", "Senior"): (27, 163), ("FD", "General"): (14, 90), ("NRE", "NRI"): (6, 42)}
+    assert coverage[("FD", "Senior")] == (28, 173) and coverage[("FD", "General")] == (15, 100) and coverage[("NRE", "NRI")] == (6, 42)
+    assert all(coverage[(kind, who)][0] >= 5 for kind in ("TaxFD", "Savings", "Company") for who in ("General", "Senior"))
 
 
 @pytest.mark.parametrize("profile", ["individual", "senior", "nri", "minor", "joint", "huf", "business", "trust"])
@@ -76,7 +77,7 @@ def test_highlighted_result_uses_only_engine_figures(client):
     assert inr(1234567) == "\u20b912,34,567" and inr(400000) == "\u20b94,00,000" and inr(999) == "\u20b9999"
     big = post(client, amount=1000000).json()["summary"]
     assert big["split"]["fully_insured"] and "split it across 3 banks" in big["split"]["text"]
-    assert post(client, deposit_type="RD").json()["summary"] is None
+    assert post(client, deposit_type="Savings", bank_types=["Payments"]).json()["summary"] is None      # no rate loaded for that pick
 
 
 def test_health_colour_and_metric_rows(client):
@@ -151,8 +152,10 @@ def test_journey_grameena_bank_from_medium_risk(client):
 
 
 def test_journey_no_data_for_this_request_is_said_plainly(client):
-    body = post(client, deposit_type="RD", profile="individual").json()
-    assert body["options"] == [] and len(body["dropped"]) == 31
+    for gone in ("FCNR", "Bulk", "Company"):            # removed on 28 Dec 2026: they gave no suggestions on the default answers
+        assert client.post("/api/search", json={**BASE, "deposit_type": gone}).status_code == 422
+    kinds = [t["code"] for t in client.get("/api/meta").json()["deposit_types"]]
+    assert kinds == ["FD", "TaxFD", "RD", "Savings", "Current", "Flexi", "NRE", "NRO"]
     payments = post(client, deposit_type="Savings", bank_types=["Payments"]).json()
     assert payments["options"] == []
 
@@ -179,7 +182,7 @@ def test_bad_input_is_rejected(client, bad):
 
 def test_bank_detail_and_unknown_bank(client):
     bank = client.get("/api/banks/6").json()
-    assert bank["bank"] == "HDFC Bank" and bank["ratios"]["crar"] == 18.9 and len(bank["slabs"]) == 27
+    assert bank["bank"] == "HDFC Bank" and bank["ratios"]["crar"] == 18.9 and len(bank["slabs"]) == 31
     assert client.get("/api/banks/9999").status_code == 404
 
 
@@ -281,4 +284,29 @@ def test_six_banks_have_every_figure_loaded_and_say_where_the_unverified_ones_ca
         assert full[name]["notes"] and "nverified" in full[name]["notes"]
     latur = post(client, risk="high", place="Latur").json()
     complete = [o["bank"] for o in latur["options"] if all(m["value"] is not None for m in o["metrics"])]
-    assert set(complete) == {"State Bank of India", "HDFC Bank", "Bank of Maharashtra"}
+    assert set(complete) == {"State Bank of India", "HDFC Bank", "Bank of Maharashtra", "Bank of Baroda", "Union Bank of India"}
+
+
+def test_other_deposit_types_now_give_at_least_five_suggestions(client):
+    tax = post(client, deposit_type="TaxFD", risk="high").json()
+    assert len(tax["options"]) >= 5 and tax["inputs"]["tenure_days"] == 1826
+    assert any("locked in for 5 years" in n for n in tax["notes"])
+    hdfc_fd = next(o for o in post(client, risk="high", tenure_days=1826).json()["options"] if o["bank"] == "HDFC Bank")
+    assert next(o for o in tax["options"] if o["bank"] == "HDFC Bank")["rate"] == hdfc_fd["rate"]     # the bank's own 5-year rate
+    savings = post(client, deposit_type="Savings", risk="high").json()
+    assert len(savings["options"]) >= 5 and savings["inputs"]["tenure_days"] == 365
+
+
+def test_types_without_their_own_rates_show_the_fixed_deposit_rate_as_a_guide_and_say_so(client):
+    fd = {o["bank"]: o["rate"] for o in post(client).json()["options"]}
+    general = {o["bank"]: o["rate"] for o in post(client, profile="individual").json()["options"]}
+    for kind in ("RD", "Flexi", "NRO"):
+        body = post(client, deposit_type=kind).json()
+        assert len(body["options"]) >= 5, kind
+        assert {o["bank"]: o["rate"] for o in body["options"]} == (general if kind == "NRO" else fd)     # NRO uses the general public rate
+        assert any("shown as a guide only" in n for n in body["notes"])
+    assert any("monthly instalments" in n for n in post(client, deposit_type="RD").json()["notes"])
+    current = post(client, deposit_type="Current").json()
+    assert len(current["options"]) >= 5 and all(o["rate"] == 0 and o["interest"] == 0 for o in current["options"])
+    assert any("compared on safety only" in n for n in current["notes"])
+    assert all(o["bank_type"] != "NBFC" for o in post(client, deposit_type="Current", risk="high").json()["options"])

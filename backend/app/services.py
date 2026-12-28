@@ -14,7 +14,7 @@ from engine import match, stability, yields
 from . import agent, explain
 from . import models as m
 from .catalog import bank_facts, load_data, rounded, stability_view
-from .config import (DEPOSIT_TYPES, DISCLAIMER, NO_TENURE, NOT_LOADED, PLACE_PINS, PROFILES, STALE_AFTER_DAYS)
+from .config import (BORROW_FD, DEPOSIT_TYPES, DISCLAIMER, NO_TENURE, NOT_LOADED, PLACE_PINS, PROFILES, STALE_AFTER_DAYS)
 from .schemas import FeedbackRequest, SearchRequest
 
 
@@ -30,9 +30,10 @@ def build_meta(session: Session) -> dict:
             entry["slabs"] += sum(1 for s in bank["slabs"] if (s["deposit_type"], s["category"]) == combo)
     days = [s["effective_date"] for b in data["banks"] for s in b["slabs"] if s["effective_date"]]
     return {
-        # has_rates: the page lists only the deposit types that have at least one rate loaded
-        "deposit_types": [{"code": k, "label": v, "needs_tenure": k not in NO_TENURE,
-                           "has_rates": any(combo[0] == k for combo in coverage)} for k, v in DEPOSIT_TYPES.items()],
+        # has_rates: the page lists a type when it has its own rates loaded, or is shown with a guide rate (see run_search)
+        "deposit_types": [{"code": k, "label": v, "needs_tenure": k not in NO_TENURE and k != "TaxFD",
+                           "has_rates": k in BORROW_FD or k == "Current" or any(combo[0] == k for combo in coverage)}
+                          for k, v in DEPOSIT_TYPES.items()],
         "profiles": [{"code": k, "label": v[0], "category": v[1]} for k, v in PROFILES.items()],
         "bank_types": [{"name": t.name, "tier": t.tier,
                         "institutions": sum(1 for b in data["banks"] if b["bank_type"] == t.name)}
@@ -58,6 +59,10 @@ def run_search(body: SearchRequest, session: Session) -> dict:
     if body.deposit_type in NO_TENURE:
         days = 365
         notes.append("Savings and current accounts have no tenure. Figures are shown for one year.")
+    elif body.deposit_type == "TaxFD":
+        days = 1826
+        notes.append("A tax-saving deposit is locked in for 5 years, so figures are shown for 5 years. "
+                     "The rate used is each bank's 5-year fixed deposit rate. Please confirm it with the bank.")
     elif body.maturity_date is not None:
         try:
             days = yields.days_between(date.today(), body.maturity_date)
@@ -74,7 +79,7 @@ def run_search(body: SearchRequest, session: Session) -> dict:
     if body.profile == "nri" and deposit_type == "FD":
         deposit_type = "NRE"
         notes.append("For an NRI, a rupee fixed deposit is shown as an NRE deposit.")
-    if deposit_type in ("NRE", "NRO", "FCNR"):
+    if deposit_type in ("NRE", "NRO"):
         category = "NRI"
     elif category == "NRI":
         category = "General"
@@ -103,6 +108,21 @@ def run_search(body: SearchRequest, session: Session) -> dict:
     if body.place:              # only institutions with a branch confirmed in that district
         elsewhere = [b for b in banks if body.place not in b["places"]]
         banks = [b for b in banks if body.place in b["places"]]
+    loaded_types = {s["deposit_type"] for b in data["banks"] for s in b["slabs"]}
+    if deposit_type in BORROW_FD and deposit_type not in loaded_types:
+        # No separate rate card is loaded for this type, so each bank's fixed deposit rate is shown as a guide.
+        want = "General" if category == "NRI" else category
+        banks = [{**b, "slabs": [{**s, "deposit_type": deposit_type, "category": category}
+                                 for s in b["slabs"] if s["deposit_type"] == "FD" and s["category"] == want]} for b in banks]
+        notes.append(f"No separate {DEPOSIT_TYPES[deposit_type].lower()} rates are loaded yet. Each bank's fixed deposit rate for the "
+                     "same tenure is shown as a guide only. The bank's actual rate may differ, so please confirm it with the bank.")
+        if deposit_type == "RD":
+            notes.append("The amount is treated as one deposit made today. With monthly instalments the interest would be lower than shown.")
+    elif deposit_type == "Current" and "Current" not in loaded_types:
+        zero = {"deposit_type": "Current", "category": category, "min_days": 1, "max_days": 3650, "min_amount": None, "max_amount": None,
+                "rate": 0.0, "wording": "Current accounts normally pay no interest", "effective_text": None, "effective_date": None, "source": None}
+        banks = [{**b, "slabs": [zero] if b["bank_type"] != "NBFC" else []} for b in banks]
+        notes.append("Current accounts normally pay no interest, so banks are compared on safety only. Please confirm charges and terms with the bank.")
     result = match.run_match(
         {"deposit_type": deposit_type, "category": category, "amount": body.amount,
          "tenure_days": days, "risk": body.risk, "bank_types": body.bank_types, "holdings": body.holdings},

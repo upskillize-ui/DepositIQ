@@ -69,7 +69,7 @@ def test_agent_can_read_one_banks_figures_and_handles_an_unknown_bank():
         sbi = tools["get_bank_figures"]({"bank_name": "state bank of india"})
         assert sbi["health_score"] == 76 and sbi["health_band"] == "Strong" and len(sbi["figures"]) >= 5
         assert "error" in tools["get_bank_figures"]({"bank_name": "Bank of Nowhere"})
-        assert tools["what_is_loaded"]({})["institutions"] == 31
+        assert tools["what_is_loaded"]({})["institutions"] == 37
 
 
 def test_long_numbers_never_leave_the_server_but_amounts_do():

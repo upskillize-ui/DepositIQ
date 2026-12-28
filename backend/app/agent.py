@@ -48,7 +48,7 @@ TOOLS = [
                 "amount": {"type": "number", "description": "Rupees to deposit, 1000 or more"},
                 "tenure_months": {"type": "integer", "minimum": 1, "maximum": 120},
                 "profile": {"type": "string", "enum": ["individual", "senior", "nri", "minor", "joint", "huf", "business", "trust"]},
-                "deposit_type": {"type": "string", "enum": ["FD", "TaxFD", "RD", "NRE", "NRO", "FCNR"], "description": "FD unless the person asks for another"},
+                "deposit_type": {"type": "string", "enum": ["FD", "TaxFD", "RD", "NRE", "NRO"], "description": "FD unless the person asks for another"},
                 "risk": {"type": "string", "enum": ["low", "medium", "high"]},
                 "need_early": {"type": "string", "enum": ["no", "maybe", "yes"]},
                 "place": {"type": "string", "enum": ["Latur"], "description": "Send Latur when the page context says only banks in Latur are shown, or the person asks for banks in Latur. Leave out for all of India."},

@@ -9,10 +9,10 @@ DISCLAIMER = "This is general information, not financial advice. Please confirm 
 DEPOSIT_TYPES = {
     "FD": "Fixed deposit", "TaxFD": "Tax-saving fixed deposit", "RD": "Recurring deposit",
     "Savings": "Savings account", "Current": "Current account", "Flexi": "Flexi or sweep-in deposit",
-    "NRE": "NRE deposit", "NRO": "NRO deposit", "FCNR": "FCNR deposit",
-    "Bulk": "Bulk deposit", "Company": "Company or NBFC deposit",
+    "NRE": "NRE deposit", "NRO": "NRO deposit",
 }
 NO_TENURE = {"Savings", "Current"}
+BORROW_FD = {"RD", "Flexi", "NRO"}      # shown with the bank's fixed deposit rate as a guide until their own rates are loaded
 PROFILES = {
     "individual": ("Individual", "General"), "senior": ("Senior citizen", "Senior"),
     "nri": ("NRI", "NRI"), "minor": ("Minor", "General"), "joint": ("Joint holders", "General"),

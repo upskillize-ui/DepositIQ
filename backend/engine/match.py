@@ -99,7 +99,7 @@ def run_match(request: dict, banks: list[dict], limits: dict, weights: dict, con
 
     best = max((o["effective_yield"] for o in options), default=None)
     for o in options:
-        parts = {"safety": o.pop("_safety"), "return": o["effective_yield"] / best * 100,
+        parts = {"safety": o.pop("_safety"), "return": (o["effective_yield"] / best * 100) if best else None,
                  "liquidity": None, "access": None, "extras": None}
         o["suitability"] = suitability.suitability(parts, weights[risk])
     options.sort(key=lambda o: (-o["suitability"]["score"], -o["effective_yield"], o["bank"]))
