@@ -38,24 +38,24 @@ The form works without it. To use the "Ask DepositIQ" chat:
 | AI assistant | Groq (free tier). Anthropic, OpenRouter or Ollama also work; see `.env.example`. |
 | Rate collector | Python script that reads bank rate pages and queues changes for approval at `/admin.html` |
 | Data | CSV files in `data/seed/`, loaded at start-up |
-| Tests | pytest, 111 tests |
+| Tests | pytest, 147 tests |
 
 ## Folders
 
 | Folder | What it holds |
 | --- | --- |
 | `engine/` | All formulas and the ranking |
-| `app/` | The web service, database tables and data loader |
+| `app/` | The web service. `main.py` puts it together; `routes/` holds the API addresses; `services.py` does the work; `security.py` protects it |
 | `web/` | The website |
 | `collector/` | The rate collector |
 | `data/seed/` | Bank data as CSV files |
-| `tests/` | The tests |
+| `tests/` | The tests. `tests/e2e/` holds a browser check that is run by hand |
 
 ## Common tasks
 
 | Task | How |
 | --- | --- |
-| Run the tests | `python -m pytest` (111 should pass) |
+| Run the tests | `python -m pytest` (147 should pass) |
 | Reload data after editing a CSV | Stop the app, delete `depositiq.db`, start it again |
 | Open the rate approval page | Set `ADMIN_TOKEN` in `.env`, then open `/admin.html` |
 | Run the rate collector once | `python -m collector.run` |

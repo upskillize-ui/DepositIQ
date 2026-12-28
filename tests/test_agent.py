@@ -15,7 +15,8 @@ from fastapi.testclient import TestClient
 
 from app import agent
 from app.db import SessionLocal
-from app.main import _agent_tools, app
+from app.agent_tools import agent_tools
+from app.main import app
 from collector import parse, run as collector
 
 ADMIN = {"x-admin-token": "test-admin-token-0001"}
@@ -50,7 +51,7 @@ def test_agent_runs_the_search_tool_and_reports_what_it_applied(client):
     post = fake_service([tool_call("find_deposit_options", {"amount": 400000, "tenure_months": 28, "profile": "senior"}),
                          text("The closest match is RBL Bank. The choice is yours.")])
     with SessionLocal() as s:
-        out = agent.run([{"role": "user", "content": "I am 65. 4 lakh for 28 months."}], _agent_tools(s), post=post)
+        out = agent.run([{"role": "user", "content": "I am 65. 4 lakh for 28 months."}], agent_tools(s), post=post)
     assert out["steps"] == ["find_deposit_options"]
     assert out["applied"] == {"deposit_type": "FD", "profile": "senior", "amount": 400000.0, "months": 28, "place": None,
                               "risk": "low", "need_early": "no"}
@@ -64,7 +65,7 @@ def test_agent_runs_the_search_tool_and_reports_what_it_applied(client):
 
 def test_agent_can_read_one_banks_figures_and_handles_an_unknown_bank():
     with SessionLocal() as s:
-        tools = _agent_tools(s)
+        tools = agent_tools(s)
         sbi = tools["get_bank_figures"]({"bank_name": "state bank of india"})
         assert sbi["health_score"] == 76 and sbi["health_band"] == "Strong" and len(sbi["figures"]) >= 5
         assert "error" in tools["get_bank_figures"]({"bank_name": "Bank of Nowhere"})
@@ -81,10 +82,10 @@ def test_long_numbers_never_leave_the_server_but_amounts_do():
 def test_a_bad_tool_input_goes_back_as_an_error_and_a_loop_is_stopped():
     with SessionLocal() as s:
         post = fake_service([tool_call("find_deposit_options", {"amount": 5, "tenure_months": 28, "profile": "senior"}), text("Please give an amount of 1,000 or more.")])
-        out = agent.run([{"role": "user", "content": "5 rupees"}], _agent_tools(s), post=post)
+        out = agent.run([{"role": "user", "content": "5 rupees"}], agent_tools(s), post=post)
         assert post.sent[1]["messages"][-1]["content"][0]["is_error"] is True and out["applied"] is None
         with pytest.raises(agent.AgentError):
-            agent.run([{"role": "user", "content": "x"}], _agent_tools(s), post=lambda p: tool_call("what_is_loaded", {}))
+            agent.run([{"role": "user", "content": "x"}], agent_tools(s), post=lambda p: tool_call("what_is_loaded", {}))
 
 
 def test_chat_is_off_without_a_key_and_checks_its_input(client):
@@ -199,11 +200,12 @@ def test_the_assistant_is_told_what_the_page_is_showing():
 
 def test_page_context_explains_a_change_from_senior_to_individual(client):
     """The case from real use: senior showed RBL Bank, individual shows HDFC Bank, and the person asks why."""
-    from app.main import PageNow, _page_context
+    from app.agent_tools import page_context
+    from app.schemas import PageNow
     senior = dict(deposit_type="FD", profile="senior", amount=400000, tenure_months=28, risk="low", need_early="no")
     page = PageNow(**{**senior, "profile": "individual"}, previous=PageNow(**senior))
     with SessionLocal() as s:
-        ctx = _page_context(page, s)
+        ctx = page_context(page, s)
     form = client.post("/api/search", json={"deposit_type": "FD", "profile": "individual", "amount": 400000, "tenure_days": 852}).json()
     assert ctx["closest_match"]["bank"] == form["options"][0]["bank"]      # ICICI Bank since 28 Dec, HDFC Bank before
     assert ctx["ranked_options"][0]["get_back_rupees"] == form["options"][0]["maturity_value"]
@@ -213,7 +215,7 @@ def test_page_context_explains_a_change_from_senior_to_individual(client):
     # and when the earlier bank is still listed, its new rank is given
     low = dict(deposit_type="FD", profile="senior", amount=400000, tenure_months=28, risk="low", need_early="no")
     with SessionLocal() as s:
-        moved = _page_context(PageNow(**{**low, "risk": "high"}, previous=PageNow(**low)), s)
+        moved = page_context(PageNow(**{**low, "risk": "high"}, previous=PageNow(**low)), s)
     assert "RBL Bank is now ranked" in moved["where_that_bank_is_now"]
     body = {"messages": [{"role": "user", "content": "why hdfc now?"}], "page": {**senior, "profile": "individual", "previous": senior}}
     assert client.post("/api/chat", json=body).status_code == 503      # accepted and checked; off only because no key is set
@@ -226,11 +228,12 @@ def test_assistant_sees_the_same_ranking_as_the_page_when_latur_is_chosen(client
     form = client.post("/api/search", json={"deposit_type": "FD", "profile": "senior", "amount": 400000, "tenure_days": 852,
                                             "risk": "low", "pin_code": "413512"}).json()
     assert form["inputs"]["place"] == "Latur"
-    from app import main
+    from app.agent_tools import page_context
     from app.db import SessionLocal
+    from app.schemas import PageNow
     with SessionLocal() as session:
-        latur = main._page_context(main.PageNow(**base, place="Latur"), session)
-        india = main._page_context(main.PageNow(**base), session)
+        latur = page_context(PageNow(**base, place="Latur"), session)
+        india = page_context(PageNow(**base), session)
     assert latur["closest_match"]["bank"] == form["options"][0]["bank"]
     assert "Latur" in latur["answers_given"]["Where"] and india["answers_given"]["Where"] == "All of India"
     assert latur["closest_match"]["bank"] != india["closest_match"]["bank"]

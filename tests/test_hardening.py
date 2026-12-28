@@ -11,7 +11,10 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-import app.main as main
+from app import config, security
+from app.agent_tools import agent_tools
+from app.db import SessionLocal
+from app.main import app
 from collector import run as collector
 
 BASE = {"deposit_type": "FD", "profile": "senior", "amount": 400000, "tenure_days": 852}
@@ -21,13 +24,13 @@ JSON = {"content-type": "application/json"}
 
 @pytest.fixture(scope="module")
 def client():
-    with TestClient(main.app, raise_server_exceptions=False) as c:
+    with TestClient(app, raise_server_exceptions=False) as c:
         yield c
 
 
 @pytest.fixture(autouse=True)
 def fresh_limits():
-    main._hits.clear(); main._chat_hits.clear()
+    security._hits.clear(); security._chat_hits.clear()
 
 
 def raw(client, text):
@@ -114,13 +117,13 @@ def test_private_files_are_never_served(client):
 
 
 def test_request_limit_per_visitor_and_limiter_memory(client):
-    codes = [client.get("/api/health").status_code for _ in range(main.RATE_LIMIT + 5)]
-    assert codes.count(200) == main.RATE_LIMIT and codes.count(429) == 5
-    main._hits.clear()
-    for n in range(main.MAX_TRACKED + 50):                  # many idle visitors must not pile up for ever
-        main._hits[f"old-{n}"]
-    assert main._allow(main._hits, "new", 1e9, main.RATE_LIMIT)
-    assert len(main._hits) == 1
+    codes = [client.get("/api/health").status_code for _ in range(config.RATE_LIMIT + 5)]
+    assert codes.count(200) == config.RATE_LIMIT and codes.count(429) == 5
+    security._hits.clear()
+    for n in range(config.MAX_TRACKED + 50):                  # many idle visitors must not pile up for ever
+        security._hits[f"old-{n}"]
+    assert security._allow(security._hits, "new", 1e9, config.RATE_LIMIT)
+    assert len(security._hits) == 1
 
 
 def test_coverage_order_is_the_same_every_time(client):
@@ -129,8 +132,8 @@ def test_coverage_order_is_the_same_every_time(client):
 
 
 def test_assistant_search_tells_the_page_the_place_it_used(client):
-    with main.SessionLocal() as s:
-        out = main._agent_tools(s)["find_deposit_options"]({"amount": 300000, "tenure_months": 6, "profile": "senior", "place": "latur"})
+    with SessionLocal() as s:
+        out = agent_tools(s)["find_deposit_options"]({"amount": 300000, "tenure_months": 6, "profile": "senior", "place": "latur"})
     assert out["_applied"]["place"] == "Latur" and out["_applied"]["months"] == 6
 
 

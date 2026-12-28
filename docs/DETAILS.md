@@ -41,18 +41,19 @@ python -m uvicorn app.main:app --port 8000
 python -m pytest
 ```
 
-111 tests should pass. They cover every formula, the golden cases, full
-customer journeys against the real seed data, and hostile or broken input.
+147 tests should pass. They cover every formula, the golden cases, full
+customer journeys against the real seed data, hostile or broken input, and rules
+that must hold for every search. GitHub runs them on every push (`.github/workflows/tests.yml`).
 
 ## What is in the folder
 
 | Folder or file | What it is |
 | --- | --- |
 | `engine/` | All formulas: yield, maturity value, rate slab match, stability score, insurance sizing, suitability score, ranking. No web or database code. |
-| `app/` | The web service. `main.py` has the API, `models.py` the 24 database tables, `seed.py` the data loader. |
+| `app/` | The web service. `main.py` puts the parts together. `routes/` has the API addresses (public, chat, admin). `services.py` runs a search; `catalog.py` reads bank data for the engine; `schemas.py` checks every request; `security.py` has the request limit, headers and admin check; `config.py` has fixed settings; `agent.py` and `agent_tools.py` are the assistant; `models.py` has the 24 database tables; `seed.py` loads the data. |
 | `web/` | The website: `index.html`, `app.js`, `styles.css`, in the Alder design with light and dark mode. |
 | `data/seed/` | The bank data as CSV files. This is the only source of bank figures. |
-| `tests/` | Engine tests and end-to-end tests. |
+| `tests/` | Engine tests, end-to-end tests, hostile-input tests and rule checks. `tests/e2e/` is a browser check run by hand; its file explains how. |
 | `styles/`, `tailwind.config.js`, `package.json` | Only needed to rebuild `web/styles.css` after a design change (`npm install`, then `npm run build:css`). |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | For hosting later, with PostgreSQL. |
 

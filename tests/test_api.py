@@ -9,7 +9,8 @@ os.environ.pop("ANTHROPIC_API_KEY", None); os.environ.pop("GROQ_API_KEY", None)
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import DISCLAIMER, app
+from app.config import DISCLAIMER
+from app.main import app
 
 BASE = {"deposit_type": "FD", "profile": "senior", "amount": 400000, "tenure_days": 852, "risk": "low"}
 BANNED = ("guaranteed", "risk-free", "you must", "you should", "best for you")

@@ -1,0 +1,5 @@
+# Keep the start scripts runnable on the system they are for, whatever computer saves them.
+*.sh   text eol=lf
+*.bat  text eol=crlf
+*.png  binary
+*.jpg  binary
