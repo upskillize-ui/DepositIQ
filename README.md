@@ -1,171 +1,70 @@
 # DepositIQ
 
-DepositIQ suggests deposit options that fit what a customer tells it, and shows
-the rate, the bank's stability and how much of the money is insured. It
-suggests; the customer decides.
+DepositIQ suggests bank deposit options that fit what a customer tells it. For each option it shows the rate, the bank's health and how much of the money is insured. It suggests; the customer decides.
 
-This is the first working build: the calculation engine, the database, the web
-service and the website. It runs on one computer with one command.
+## Run it
 
-## Run it on your computer
+You need **Python 3.10 or newer**. On Windows, tick **"Add python.exe to PATH"** when you install Python.
 
-You need **Python 3.10 or newer**. Nothing else.
+1. Download this repository: **Code → Download ZIP**, then unzip it. Or run `git clone https://github.com/upskillize-ui/DepositIQ.git`.
+2. Start it:
+   - **Windows:** double-click `run.bat`
+   - **Mac or Linux:** run `sh run.sh` in the folder
+3. Wait for the line `Uvicorn running on http://127.0.0.1:8000`. The first start takes 1 to 3 minutes.
+4. Open **http://localhost:8000** in your browser.
+5. To stop it, press **Ctrl + C** in that window.
 
-1. Install Python from https://www.python.org/downloads/ if you do not have it.
-   On Windows, tick **"Add python.exe to PATH"** on the first installer screen.
-2. Unzip `DepositIQ.zip`. You get a folder named `depositiq`.
-3. Start it:
-   - **Windows:** double-click `run.bat`.
-   - **Mac or Linux:** open Terminal in the folder and type `sh run.sh`.
-4. The first start takes a minute while it downloads its libraries. Wait for
-   the line `Uvicorn running on http://127.0.0.1:8000`.
-5. Open **http://localhost:8000** in your browser.
-6. To stop it, click the black window and press **Ctrl + C**.
+To open it on a phone on the same Wi-Fi, start with `run-phone.bat` or `run-phone.sh` instead. Use a Wi-Fi you trust.
 
-The first start creates `depositiq.db` and loads the bank data from
-`data/seed/`. To reload the data after you edit a CSV file, stop the app,
-delete `depositiq.db`, and start it again.
+## Switch on the AI assistant (optional)
 
-### If you prefer to type the commands yourself
+The form works without it. To use the "Ask DepositIQ" chat:
 
-```
-python -m venv .venv
-.venv\Scripts\activate          (Windows)      source .venv/bin/activate   (Mac, Linux)
-pip install -r requirements.txt
-python -m uvicorn app.main:app --port 8000
-```
+1. Copy `.env.example` to a new file named `.env`.
+2. Get a free key at https://console.groq.com and paste it after `GROQ_API_KEY=`.
+3. Restart the app.
 
-### Run the tests
+**Never share or upload `.env`.** It is listed in `.gitignore`, so git leaves it out.
 
-```
-python -m pytest
-```
+## Tech stack
 
-81 tests should pass. They cover every formula, the golden cases, and full
-customer journeys against the real seed data.
-
-## What is in the folder
-
-| Folder or file | What it is |
+| Layer | What it uses |
 | --- | --- |
-| `engine/` | All formulas: yield, maturity value, rate slab match, stability score, insurance sizing, suitability score, ranking. No web or database code. |
-| `app/` | The web service. `main.py` has the API, `models.py` the 24 database tables, `seed.py` the data loader. |
-| `web/` | The website: `index.html`, `app.js`, `styles.css`, in the Alder design with light and dark mode. |
-| `data/seed/` | The bank data as CSV files. This is the only source of bank figures. |
-| `tests/` | Engine tests and end-to-end tests. |
-| `styles/`, `tailwind.config.js`, `package.json` | Only needed to rebuild `web/styles.css` after a design change (`npm install`, then `npm run build:css`). |
-| `Dockerfile`, `docker-compose.yml`, `.env.example` | For hosting later, with PostgreSQL. |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | SQLite (`depositiq.db`) through SQLAlchemy 2. PostgreSQL by setting `DATABASE_URL`. |
+| Scoring and ranking | Plain Python package (`engine/`), no outside dependencies |
+| Frontend | Static HTML and plain JavaScript, served by FastAPI |
+| Styling | Tailwind CSS v3, compiled into `web/styles.css` |
+| AI assistant | Groq (free tier). Anthropic, OpenRouter or Ollama also work; see `.env.example`. |
+| Rate collector | Python script that reads bank rate pages and queues changes for approval at `/admin.html` |
+| Data | CSV files in `data/seed/`, loaded at start-up |
+| Tests | pytest, 81 tests |
 
-## Viewing it on a phone or tablet
+## Folders
 
-Start with `run-phone.bat` (Windows) or `run-phone.sh` instead of the usual script. It prints an address such as
-`http://192.168.1.5:8000`. Open that address on a phone connected to the same Wi-Fi. Use a Wi-Fi you trust only:
-while it runs, anyone on that Wi-Fi can open the site.
-
-## The AI assistant (this is what makes DepositIQ an agent)
-
-The "Ask DepositIQ" button opens a chat. The AI reads the question, chooses a DepositIQ tool, runs it, and explains
-the answer in plain words. It also fills in the form and shows the options on the page.
-
-- The AI never supplies a rate, score or rupee figure. Every figure comes from the same engine the form uses.
-- It has three tools: find deposit options, read one bank's health figures, and say what data is loaded.
-- Long numbers (account, card, Aadhaar, phone) are removed before a message leaves the server. Chats are not saved.
-- **To switch it on:** copy `.env.example` to `.env`, paste a free Groq key (console.groq.com) after `GROQ_API_KEY=`,
-  restart. An Anthropic key, OpenRouter or Ollama also work; see `.env.example`. Free tiers have daily limits.
-  Without a key the assistant says it is switched off and the form still works.
-- Questions are limited to 12 a minute per visitor, to stay inside the AI service's limits.
-
-## Automatic rate updates
-
-- `data/sources.csv` lists the bank pages to read. The collector reads them every `COLLECT_EVERY_HOURS` (24 by default).
-- It obeys each site's robots.txt, and reads only ordinary HTML rate tables. Pages that show rates in a PDF or
-  draw them with JavaScript cannot be read; the run is logged as "no rate table could be read".
-- **Nothing goes live by itself.** Each difference waits at `/admin.html`. Set `ADMIN_TOKEN` in `.env` to open that
-  page, check the rate on the source page, then approve or reject. Approved rates keep the old row as history.
-- Run it once by hand: `python -m collector.run`.
-- Check each bank's website terms before adding its page.
-
-## What data is loaded
-
-- 31 institutions and 295 rate slabs, all for tenures of one year and longer.
-- **Senior citizens:** fixed deposit rates for 27 institutions. **General public:** 14. **NRIs (NRE):** 6.
-- **Latur, Maharashtra:** 12 institutions have a branch confirmed in Latur district: SBI, HDFC Bank, Axis Bank, IDBI Bank,
-  Bank of Maharashtra, Bank of India, Union Bank of India, Maharashtra Gramin Bank, Latur District Central Co-operative
-  Bank, Latur Urban Co-operative Bank, Siddheshwar Sahakari Bank and Yeshwant Nagari Sahakari Bank. Choose
-  "Banks in Latur" under question 9 to see only these. This is not a complete list of banks in Latur: no official
-  full list was found, and other banks are simply not confirmed yet.
-- Rates are not loaded for Bank of India (sources disagreed), Union Bank of India and Latur Urban Co-operative Bank
-  (its rate page could not be opened). They are listed as left out, never guessed.
-- The local cooperative banks and the Gramin bank publish no health ratios on their pages, so they get a basic check
-  only and appear from "medium" risk comfort upwards. Two of them show no date on their rate table, and the district
-  bank's table is dated 1 February 2023. All are marked "Confirm with bank".
-- **Ratios:** the figures dialog now lists 15 ratios. Six feed the health score, as before. The other nine are shown
-  for information with DepositIQ's starting reference points and never change a score. Twelve banks have 10 or more loaded: SBI, HDFC Bank, IDBI Bank,
-  Bank of Maharashtra, Bank of India, Union Bank of India, Bank of Baroda, Federal Bank, DCB Bank, RBL Bank, Equitas and
-  Ujjivan. The rest show what their source page gave, with the others marked "Not loaded".
-- **PIN code:** nine Latur district PIN codes (for example 413512, 413531, 413517) switch on the Latur filter by
-  themselves. The match is by district, not by distance to a branch. Other PIN codes are checked only.
-- Every rate row carries its own date and source link. The app marks every rate older than 7 days "Confirm with bank".
-- Ratios are for September 2026 and come mostly from news reports of the banks' results, not the filings themselves.
-
-To add data, add rows to the CSV files. Leave a cell empty when a figure is not published. Never type an estimate.
-
-## What the screens show
-
-- **Input, then output:** the page shows only the questions. Results, charts and comparisons appear after
-  "Show my options" is pressed. A changed answer needs the button again.
-- **Closest match:** the first option, in plain words, with three reasons, what it gives up, and the second option.
-- **Health colours:** green for Strong and Sound, orange for Watch, red for Weak, grey for not scored. A word always
-  goes with the colour.
-- **Compare the top 5:** bars for fit, yield, money at maturity, bank health, insured share and each of six ratios,
-  plus a return-against-safety chart.
-- **See the figures:** a health gauge, each ratio against its ideal value, the fit breakdown, the rate list and sources.
-- **PIN code:** asked when "Visit a branch" is chosen. It is checked and not saved. Branch search itself needs branch
-  data, which is not loaded.
-
-## Rules built into the code
-
-- The engine decides and ranks. The website only displays what the API returns.
-- At least the rate, source and date are shown for every option.
-- A missing figure is shown as "Not published" and is left out of scores.
-- A guest search saves nothing. No identity, card or account number is asked for.
-- Feedback text has long numbers removed before it is saved.
-- No bank can be given a higher position; ranking uses only the stored formulas.
-
-## Starting values you should review
-
-These are first settings, not tested rules. They live in
-`engine/match.py` (`DEFAULT_CONFIG`) and `data/seed/`.
-
-| Setting | Value now |
+| Folder | What it holds |
 | --- | --- |
-| Low risk comfort | Insured banks with a stability score of 60 or more |
-| Medium risk comfort | Insured banks with a score of 50 or more, or not yet scored |
-| High risk comfort | Every institution, including uninsured company deposits |
-| Safety part of the fit score | Half stability score, half insured share |
-| Stability when no score exists | Counted as 50 (neutral) |
-| Credit rating to score | AAA 75, AA+ 65, AA 55, AA- 50, A+ 40 |
-| Compounding | Quarterly for every bank, because each bank's method is not loaded |
-| Suitability weights | Safety/Return/Liquidity/Access/Extras: 45/25/15/10/5 low, 35/35/15/10/5 medium, 20/50/15/10/5 high |
+| `engine/` | All formulas and the ranking |
+| `app/` | The web service, database tables and data loader |
+| `web/` | The website |
+| `collector/` | The rate collector |
+| `data/seed/` | Bank data as CSV files |
+| `tests/` | The tests |
 
-## Not built yet
+## Common tasks
 
-Login and saved searches, branch search by PIN code (no branch data is loaded), early-withdrawal penalties, and
-rate pages for most banks in `data/sources.csv` (two are listed). The Docker files do not yet pass the AI key and
-admin token through; add them to `docker-compose.yml` before hosting.
+| Task | How |
+| --- | --- |
+| Run the tests | `python -m pytest` (81 should pass) |
+| Reload data after editing a CSV | Stop the app, delete `depositiq.db`, start it again |
+| Open the rate approval page | Set `ADMIN_TOKEN` in `.env`, then open `/admin.html` |
+| Run the rate collector once | `python -m collector.run` |
 
-## Hosting later
+## Know before you rely on it
 
-`docker compose up --build` starts the app with PostgreSQL. Copy `.env.example`
-to `.env` and set a real password first. These Docker files have **not been
-run or tested yet**. Before any public release: put the app behind HTTPS, move
-the request limit to the gateway or Redis, and complete the legal review listed
-in the build plan.
+- Some bank figures come from news reports or older quarters, not the banks' own filings. The app marks these, and marks every rate older than 7 days "Confirm with bank".
+- A figure that is not published shows "Not published". Nothing is estimated.
+- The Docker files are included but have not been tested.
+- Not built yet: login, saved searches, branch search by PIN code, early-withdrawal penalties.
 
-## 28 Dec 2026: figures filled from unverified sources
-
-Six banks now show all 15 figures: SBI, HDFC Bank, Bank of Maharashtra, Union Bank of India, Bank of Baroda and Federal Bank.
-Some of these figures come from news summaries, rating notes or an older quarter, and a few are worked out by DepositIQ from
-published amounts. Each bank's note in "See the figures" says which. Nothing is invented: a figure that was not found anywhere
-still shows "Not loaded". Because LCR and bad-loan cover are part of the health score, loading them moved some scores:
-SBI 68 to 76, HDFC Bank 79 to 77, IDBI Bank 93 to 87.
+Full details (data loaded, scoring settings, screens, hosting): [docs/DETAILS.md](docs/DETAILS.md)
