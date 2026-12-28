@@ -1,10 +1,10 @@
 /** DepositIQ design tokens, taken from the Alder design system.
- *  Colours are CSS variables (see web/src/input.css) so light and dark mode share one class name. */
+ *  Colours are CSS variables (see styles/input.css) so light and dark mode share one class name. */
 const v = (name) => `var(--${name})`;
 
 module.exports = {
   darkMode: 'class',
-  content: ['./web/index.html', './web/app.js', './web/admin.html', './web/admin.js'],
+  content: ['./public/index.html', './public/app.js', './public/admin.html', './public/admin.js'],
   theme: {
     extend: {
       colors: {

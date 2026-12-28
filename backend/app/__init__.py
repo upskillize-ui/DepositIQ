@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def _load_env() -> None:
-    path = Path(__file__).resolve().parent.parent / ".env"
+    path = Path(__file__).resolve().parents[2] / ".env"      # the project folder, beside run.bat
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():

@@ -10,12 +10,12 @@ if not exist .venv (
 )
 call .venv\Scripts\activate.bat
 echo  Step 2 of 3: installing libraries...
-python -m pip install --disable-pip-version-check -r requirements.txt || goto :fail
+python -m pip install --disable-pip-version-check -r backend\requirements.txt || goto :fail
 echo.
 echo  Step 3 of 3: starting. When you see "Uvicorn running", open http://localhost:8000 in your browser.
 echo  Press Ctrl+C in this window to stop.
 echo.
-python -m uvicorn app.main:app --port 8000
+python -m uvicorn app.main:app --app-dir backend --port 8000
 goto :eof
 :fail
 echo.

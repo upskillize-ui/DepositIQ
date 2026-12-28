@@ -23,7 +23,7 @@ You need **Python 3.10 or newer**. Nothing else.
 6. To stop it, click the black window and press **Ctrl + C**.
 
 The first start creates `depositiq.db` and loads the bank data from
-`data/seed/`. To reload the data after you edit a CSV file, stop the app,
+`backend/data/seed/`. To reload the data after you edit a CSV file, stop the app,
 delete `depositiq.db`, and start it again.
 
 ### If you prefer to type the commands yourself
@@ -31,17 +31,17 @@ delete `depositiq.db`, and start it again.
 ```
 python -m venv .venv
 .venv\Scripts\activate          (Windows)      source .venv/bin/activate   (Mac, Linux)
-pip install -r requirements.txt
-python -m uvicorn app.main:app --port 8000
+pip install -r backend/requirements.txt
+python -m uvicorn app.main:app --app-dir backend --port 8000
 ```
 
 ### Run the tests
 
 ```
-python -m pytest
+python -m pytest          (in the top folder)
 ```
 
-147 tests should pass. They cover every formula, the golden cases, full
+150 tests should pass. They cover every formula, the golden cases, full
 customer journeys against the real seed data, hostile or broken input, and rules
 that must hold for every search. GitHub runs them on every push (`.github/workflows/tests.yml`).
 
@@ -49,13 +49,13 @@ that must hold for every search. GitHub runs them on every push (`.github/workfl
 
 | Folder or file | What it is |
 | --- | --- |
-| `engine/` | All formulas: yield, maturity value, rate slab match, stability score, insurance sizing, suitability score, ranking. No web or database code. |
-| `app/` | The web service. `main.py` puts the parts together. `routes/` has the API addresses (public, chat, admin). `services.py` runs a search; `catalog.py` reads bank data for the engine; `schemas.py` checks every request; `security.py` has the request limit, headers and admin check; `config.py` has fixed settings; `agent.py` and `agent_tools.py` are the assistant; `models.py` has the 24 database tables; `seed.py` loads the data. |
-| `web/` | The website: `index.html`, `app.js`, `styles.css`, in the Alder design with light and dark mode. |
-| `data/seed/` | The bank data as CSV files. This is the only source of bank figures. |
-| `tests/` | Engine tests, end-to-end tests, hostile-input tests and rule checks. `tests/e2e/` is a browser check run by hand; its file explains how. |
-| `styles/`, `tailwind.config.js`, `package.json` | Only needed to rebuild `web/styles.css` after a design change (`npm install`, then `npm run build:css`). |
-| `Dockerfile`, `docker-compose.yml`, `.env.example` | For hosting later, with PostgreSQL. |
+| `backend/engine/` | All formulas: yield, maturity value, rate slab match, stability score, insurance sizing, suitability score, ranking. No web or database code. |
+| `backend/app/` | The web service. `main.py` puts the parts together. `routes/` has the API addresses (public, chat, admin). `services.py` runs a search; `catalog.py` reads bank data for the engine; `schemas.py` checks every request; `security.py` has the request limit, headers and admin check; `config.py` has fixed settings; `agent.py` and `agent_tools.py` are the assistant; `models.py` has the 24 database tables; `seed.py` loads the data. |
+| `frontend/public/` | The website: `index.html`, `app.js`, `styles.css`, in the Alder design with light and dark mode. |
+| `backend/data/seed/` | The bank data as CSV files. This is the only source of bank figures. |
+| `backend/tests/` | Engine tests, end-to-end tests, hostile-input tests and rule checks. `backend/tests/e2e/` is a browser check run by hand; its file explains how. |
+| `frontend/styles/`, `frontend/tailwind.config.js`, `frontend/package.json` | Only needed to rebuild `frontend/public/styles.css` after a design change (`cd frontend`, `npm install`, then `npm run build:css`). |
+| `Dockerfile`, `docker-compose.yml`, `render.yaml`, `.env.example` | For hosting, with PostgreSQL. `render.yaml` is for Render. |
 
 ## Viewing it on a phone or tablet
 
@@ -78,12 +78,12 @@ the answer in plain words. It also fills in the form and shows the options on th
 
 ## Automatic rate updates
 
-- `data/sources.csv` lists the bank pages to read. The collector reads them every `COLLECT_EVERY_HOURS` (24 by default).
+- `backend/data/sources.csv` lists the bank pages to read. The collector reads them every `COLLECT_EVERY_HOURS` (24 by default).
 - It obeys each site's robots.txt, and reads only ordinary HTML rate tables. Pages that show rates in a PDF or
   draw them with JavaScript cannot be read; the run is logged as "no rate table could be read".
 - **Nothing goes live by itself.** Each difference waits at `/admin.html`. Set `ADMIN_TOKEN` in `.env` to open that
   page, check the rate on the source page, then approve or reject. Approved rates keep the old row as history.
-- Run it once by hand: `python -m collector.run`.
+- Run it once by hand: `cd backend`, then `python -m collector.run`.
 - Check each bank's website terms before adding its page.
 
 ## What data is loaded
@@ -136,7 +136,7 @@ To add data, add rows to the CSV files. Leave a cell empty when a figure is not 
 ## Starting values you should review
 
 These are first settings, not tested rules. They live in
-`engine/match.py` (`DEFAULT_CONFIG`) and `data/seed/`.
+`backend/engine/match.py` (`DEFAULT_CONFIG`) and `backend/data/seed/`.
 
 | Setting | Value now |
 | --- | --- |
@@ -152,7 +152,7 @@ These are first settings, not tested rules. They live in
 ## Not built yet
 
 Login and saved searches, branch search by PIN code (no branch data is loaded), early-withdrawal penalties, and
-rate pages for most banks in `data/sources.csv` (two are listed). The Docker files now pass the AI key and
+rate pages for most banks in `backend/data/sources.csv` (two are listed). The Docker files now pass the AI key and
 admin token through from `.env`.
 
 ## Hosting later

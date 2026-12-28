@@ -32,39 +32,43 @@ The form works without it. To use the "Ask DepositIQ" chat:
 | --- | --- |
 | Backend | Python, FastAPI, Uvicorn |
 | Database | SQLite (`depositiq.db`) through SQLAlchemy 2. PostgreSQL by setting `DATABASE_URL`. |
-| Scoring and ranking | Plain Python package (`engine/`), no outside dependencies |
+| Scoring and ranking | Plain Python package (`backend/engine/`), no outside dependencies |
 | Frontend | Static HTML and plain JavaScript, served by FastAPI |
-| Styling | Tailwind CSS v3, compiled into `web/styles.css` |
+| Styling | Tailwind CSS v3, compiled into `frontend/public/styles.css` |
 | AI assistant | Groq (free tier). Anthropic, OpenRouter or Ollama also work; see `.env.example`. |
 | Rate collector | Python script that reads bank rate pages and queues changes for approval at `/admin.html` |
-| Data | CSV files in `data/seed/`, loaded at start-up |
-| Tests | pytest, 147 tests |
+| Data | CSV files in `backend/data/seed/`, loaded at start-up |
+| Tests | pytest, 150 tests |
 
 ## Folders
 
 | Folder | What it holds |
 | --- | --- |
-| `engine/` | All formulas and the ranking |
-| `app/` | The web service. `main.py` puts it together; `routes/` holds the API addresses; `services.py` does the work; `security.py` protects it |
-| `web/` | The website |
-| `collector/` | The rate collector |
-| `data/seed/` | Bank data as CSV files |
-| `tests/` | The tests. `tests/e2e/` holds a browser check that is run by hand |
+| `backend/app/` | The web service: `main.py` puts it together, `routes/` holds the API addresses, `services.py` does the work, `security.py` protects it |
+| `backend/engine/` | All formulas and the ranking |
+| `backend/collector/` | The rate collector |
+| `backend/data/seed/` | Bank data as CSV files |
+| `backend/tests/` | The tests. `e2e/` inside it is a browser check that is run by hand |
+| `frontend/public/` | The website the visitor sees |
+| `frontend/styles/` | The design source, only needed to rebuild `styles.css` |
+| `docs/` | The full guide |
+
+The start scripts, `Dockerfile`, `docker-compose.yml`, `render.yaml` and `.env` stay in the top folder.
 
 ## Common tasks
 
 | Task | How |
 | --- | --- |
-| Run the tests | `python -m pytest` (147 should pass) |
+| Run the tests | `python -m pytest` in the top folder (150 should pass) |
 | Reload data after editing a CSV | Stop the app, delete `depositiq.db`, start it again |
 | Open the rate approval page | Set `ADMIN_TOKEN` in `.env`, then open `/admin.html` |
-| Run the rate collector once | `python -m collector.run` |
+| Run the rate collector once | `cd backend`, then `python -m collector.run` |
 
 ## Know before you rely on it
 
 - Some bank figures come from news reports or older quarters, not the banks' own filings. The app marks these, and marks every rate older than 7 days "Confirm with bank".
 - A figure that is not published shows "Not published". Nothing is estimated.
-- The Docker files were built and run with PostgreSQL on 28 Dec 2026. They have not been run on a public server yet.
+- The Docker files were built and run with PostgreSQL on 28 Dec 2026. `render.yaml` deploys the same image on Render's free plan, where the site sleeps when idle and the free database is deleted after 30 days.
 - Not built yet: login, saved searches, branch search by PIN code, early-withdrawal penalties.
 
 Full details (data loaded, scoring settings, screens, hosting): [docs/DETAILS.md](docs/DETAILS.md)

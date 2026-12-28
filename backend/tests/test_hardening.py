@@ -126,6 +126,37 @@ def test_request_limit_per_visitor_and_limiter_memory(client):
     assert len(security._hits) == 1
 
 
+def test_real_visitor_is_found_behind_a_hosts_web_server(client, monkeypatch):
+    """A visitor can add fake addresses on the left of X-Forwarded-For, never on the right."""
+    def codes(headers_for):
+        security._hits.clear()
+        return [client.get("/api/health", headers=headers_for(n)).status_code for n in range(config.RATE_LIMIT + 5)]
+    monkeypatch.setenv("TRUSTED_PROXY_HOPS", "1")
+    assert codes(lambda n: {"x-forwarded-for": f"9.9.9.{n % 250}, 5.5.5.5"}).count(429) == 5      # faking does not help
+    assert codes(lambda n: {"x-forwarded-for": f"6.6.{n // 200}.{n % 200}"}).count(429) == 0       # real visitors differ
+    monkeypatch.setenv("TRUSTED_PROXY_HOPS", "2")
+    assert codes(lambda n: {"x-forwarded-for": f"1.1.1.{n % 250}, 5.5.5.5, 10.0.0.1"}).count(429) == 5
+    monkeypatch.delenv("TRUSTED_PROXY_HOPS")
+    monkeypatch.setenv("CLIENT_IP_HEADER", "CF-Connecting-IP")
+    assert codes(lambda n: {"cf-connecting-ip": "7.7.7.7", "x-forwarded-for": f"9.9.9.{n % 250}"}).count(429) == 5
+    assert codes(lambda n: {"cf-connecting-ip": f"8.8.{n // 200}.{n % 200}"}).count(429) == 0
+    monkeypatch.delenv("CLIENT_IP_HEADER")
+    assert codes(lambda n: {"x-forwarded-for": f"9.9.9.{n % 250}"}).count(429) == 5                # no setting: headers are ignored
+
+
+def test_https_only_header_is_sent_behind_a_hosts_web_server(client):
+    assert "strict-transport-security" in client.get("/", headers={"x-forwarded-proto": "https"}).headers
+    assert "strict-transport-security" not in client.get("/").headers
+
+
+def test_a_hosts_database_address_is_understood():
+    from app.db import _address
+    assert _address("postgres://u:p@h:5432/d") == "postgresql+psycopg://u:p@h:5432/d"
+    assert _address("postgresql://u:p@h/d") == "postgresql+psycopg://u:p@h/d"
+    assert _address("postgresql+psycopg://u:p@h/d") == "postgresql+psycopg://u:p@h/d"
+    assert _address(None).startswith("sqlite:///") and _address("").endswith("depositiq.db")
+
+
 def test_coverage_order_is_the_same_every_time(client):
     coverage = client.get("/api/meta").json()["coverage"]
     assert coverage == sorted(coverage, key=lambda c: (c["deposit_type"], c["category"]))

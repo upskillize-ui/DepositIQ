@@ -1,0 +1,16 @@
+{
+  "name": "depositiq",
+  "version": "1.0.0",
+  "description": "Only needed to rebuild public/styles.css after a design change.",
+  "directories": {
+    "doc": "../docs",
+    "test": "../backend/tests"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i styles/input.css -o public/styles.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  },
+  "private": true
+}

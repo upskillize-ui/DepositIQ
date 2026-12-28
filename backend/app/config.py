@@ -1,7 +1,8 @@
 """Fixed settings and wording used across the web service. No logic lives here."""
 from pathlib import Path
 
-WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+ROOT = Path(__file__).resolve().parents[2]            # the project folder that holds backend/ and frontend/
+WEB_DIR = ROOT / "frontend" / "public"                # the website files the service hands out
 STALE_AFTER_DAYS = 7
 DISCLAIMER = "This is general information, not financial advice. Please confirm the rate with the bank."
 

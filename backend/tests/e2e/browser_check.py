@@ -3,11 +3,11 @@
 Not part of `python -m pytest`: it needs Chrome and Playwright (pip install playwright). To run it, open three windows
 in the project folder:
 
-  1.  python tests/e2e/fake_ai.py
+  1.  python backend/tests/e2e/fake_ai.py
   2.  (set these first)  DATABASE_URL=sqlite:///./e2e.db  COLLECT_EVERY_HOURS=0  ADMIN_TOKEN=e2e-admin-token-12345
                          AI_BASE_URL=http://127.0.0.1:8012/v1  DEPOSITIQ_MODEL=fake      (no GROQ_API_KEY)
-      python -m uvicorn app.main:app --port 8011
-  3.  python tests/e2e/browser_check.py
+      python -m uvicorn app.main:app --app-dir backend --port 8011
+  3.  python backend/tests/e2e/browser_check.py
 
 It prints PASS or FAIL for each check and ends with RESULT.
 """
