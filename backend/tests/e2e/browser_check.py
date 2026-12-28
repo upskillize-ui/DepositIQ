@@ -63,11 +63,18 @@ with sync_playwright() as p:
             else:
                 check(not valid, f"[{name}] amount '{val}' is refused by the form", valid)
         page.fill("#amount-input", "400000")
-        # every deposit type and profile, each risk: no script error, page not broken
-        for dt in ["FD","TaxFD","RD","Savings","Current","Flexi","NRE","NRO","FCNR","Bulk","Company"]:
+        # every deposit type the page lists, with every kind of depositor, must give at least one option
+        listed = page.evaluate("Array.from(document.getElementById('deposit-type').options).map(o => o.value)")
+        check(listed == ["FD", "NRE"], f"[{name}] only deposit types with rates are listed", listed)
+        empty = []
+        for dt in listed:
             page.select_option("#deposit-type", dt)
-            for pf in (["senior","nri","business"] if name == "desktop" else ["individual"]):
-                page.select_option("#profile", pf); page.click("#go"); page.wait_for_timeout(250)
+            for pf in ["individual", "senior", "nri", "minor", "joint", "huf", "business", "trust"]:
+                page.select_option("#profile", pf); page.click("#go")
+                wait(page, "document.getElementById('stale-hint').hidden")
+                page.wait_for_timeout(150)
+                if page.locator("#options-grid > *").count() == 0: empty.append((dt, pf))
+        check(not empty, f"[{name}] every listed type and depositor shows options", empty)
         page.select_option("#deposit-type", "FD"); page.select_option("#profile", "senior")
         for risk in ("Medium", "High", "Low"):
             page.click(f"#risk-chips button:has-text('{risk}')"); page.click("#go"); page.wait_for_timeout(300)

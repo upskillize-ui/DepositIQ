@@ -115,13 +115,28 @@
     $('clear-date').hidden = !state.maturity_date;
   }
 
+  // Select a deposit type in the list. One the assistant searched that has no rates yet is added, so the list never shows blank.
+  function showType(code) {
+    var box = $('deposit-type');
+    if (!Array.prototype.some.call(box.options, function (o) { return o.value === code; })) {
+      var option = document.createElement('option');
+      option.value = code; option.textContent = label(meta.deposit_types, code);
+      box.appendChild(option);
+    }
+    box.value = code;
+  }
+
   function niceDate(iso) {
     var d = new Date(iso + 'T00:00:00');
     return isNaN(d) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   function bindControls() {
-    $('deposit-type').innerHTML = meta.deposit_types.map(function (d) { return '<option value="' + esc(d.code) + '">' + esc(d.label) + '</option>'; }).join('');
+    // Only deposit types with rates loaded are listed, so no choice leads to an empty result.
+    var withRates = meta.deposit_types.filter(function (d) { return d.has_rates; });
+    $('deposit-type').innerHTML = (withRates.length ? withRates : meta.deposit_types).map(function (d) { return '<option value="' + esc(d.code) + '">' + esc(d.label) + '</option>'; }).join('');
+    var waiting = meta.deposit_types.length - withRates.length;
+    $('type-hint').textContent = withRates.length && waiting ? waiting + ' more deposit types will appear here when their rates are loaded.' : '';
     $('profile').innerHTML = meta.profiles.map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.label) + '</option>'; }).join('');
     $('deposit-type').value = state.deposit_type;
     $('profile').value = state.profile;
@@ -643,7 +658,7 @@
     state.months = Math.min(Math.max(a.months, 1), 120); state.maturity_date = null;
     state.place = a.place || null; state.placeByPin = false;      // show the same list the assistant ranked
     state.risk = a.risk; state.need_early = a.need_early; state.bank_types = []; state.filter = 'all';
-    $('deposit-type').value = state.deposit_type; $('profile').value = state.profile;
+    showType(state.deposit_type); $('profile').value = state.profile;
     $('amount-input').value = state.amount; $('amount-slider').value = Math.min(Math.max(state.amount, 50000), 2500000);
     $('tenure-slider').value = state.months; $('maturity-date').value = '';
     drawControls(); searched = true; jump = false; runSearch();

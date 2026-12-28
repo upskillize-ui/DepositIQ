@@ -38,6 +38,7 @@ def test_seed_loaded_every_row(client):
     assert meta["institutions"] == 31 and meta["rate_slabs"] == 295
     assert meta["places"][0]["name"] == "Latur" and meta["places"][0]["institutions"] == 12
     assert "413512" in meta["places"][0]["pin_codes"]
+    assert {d["code"] for d in meta["deposit_types"] if d["has_rates"]} == {"FD", "NRE"}      # the only types the page lists
     coverage = {(c["deposit_type"], c["category"]): (c["institutions"], c["slabs"]) for c in meta["coverage"]}
     assert coverage == {("FD", "Senior"): (27, 163), ("FD", "General"): (14, 90), ("NRE", "NRI"): (6, 42)}
 

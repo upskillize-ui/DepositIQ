@@ -6,11 +6,11 @@
   <link rel="icon" type="image/png" href="logo.png">
   <title>DepositIQ — deposit options compared on return and safety</title>
   <meta name="description" content="DepositIQ suggests deposit options that fit what you tell us, with the rate, the bank's stability and how much of your money is insured.">
-  <script src="theme.js?v=19"></script>
+  <script src="theme.js?v=20"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&family=Lato:wght@400;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <svg width="0" height="0" class="absolute" aria-hidden="true">
@@ -105,7 +105,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             <form id="controls" class="lg:col-span-6 lg:col-start-4 card p-5 sm:p-6 flex flex-col gap-6" autocomplete="off">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label class="flex flex-col gap-2"><span class="label">1. Deposit type</span><select id="deposit-type" class="field"></select></label>
+                <label class="flex flex-col gap-2"><span class="label">1. Deposit type</span><select id="deposit-type" class="field"></select><span id="type-hint" class="hint"></span></label>
                 <label class="flex flex-col gap-2"><span class="label">2. Who is depositing</span><select id="profile" class="field"></select></label>
               </div>
 
@@ -281,6 +281,6 @@
     </form>
     <p class="hint px-4 pb-3">Never type a PAN, Aadhaar, account or card number, a password or an OTP. Your messages go to an AI service to be answered and are not saved by DepositIQ.</p>
   </section>
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>

@@ -30,7 +30,9 @@ def build_meta(session: Session) -> dict:
             entry["slabs"] += sum(1 for s in bank["slabs"] if (s["deposit_type"], s["category"]) == combo)
     days = [s["effective_date"] for b in data["banks"] for s in b["slabs"] if s["effective_date"]]
     return {
-        "deposit_types": [{"code": k, "label": v, "needs_tenure": k not in NO_TENURE} for k, v in DEPOSIT_TYPES.items()],
+        # has_rates: the page lists only the deposit types that have at least one rate loaded
+        "deposit_types": [{"code": k, "label": v, "needs_tenure": k not in NO_TENURE,
+                           "has_rates": any(combo[0] == k for combo in coverage)} for k, v in DEPOSIT_TYPES.items()],
         "profiles": [{"code": k, "label": v[0], "category": v[1]} for k, v in PROFILES.items()],
         "bank_types": [{"name": t.name, "tier": t.tier,
                         "institutions": sum(1 for b in data["banks"] if b["bank_type"] == t.name)}
